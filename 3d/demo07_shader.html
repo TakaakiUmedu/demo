@@ -1,0 +1,124 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" href="demo.css"></link>
+<title>色々なピクセルシェーダー</title>
+<script src="lib.base.js"></script>
+<script src="lib.ajax.js"></script>
+<script src="lib.matrix.js"></script>
+<script src="lib.webgl.js"></script>
+<script src="model.js"></script>
+<script src="demo.js"></script>
+<script src="demo07_shader.js"></script>
+</head>
+<body>
+
+<h1>色々なピクセルシェーダー</h1>
+<div id="main">
+<p>
+<canvas width="640" height="640" id="canvas" style="background: black;"></canvas><br/>
+モデルをダブルクリックで拡大。
+</p>
+<div>
+<p> 
+    <label><input type="checkbox" id="moving"/>自動で回す</label>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label><input type="checkbox" id="light_moving"/>ライトを自動で動かす</label>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;形状: 
+    <label><input type="radio" name="shape" id="shape_curve" checked="checked"></input>曲面</label>
+    <label><input type="radio" name="shape" id="shape_flat"></input>ポリゴン</label>
+</p>
+
+<table id="texture_select">
+<tr><th>一括設定:</th>
+<td>    <label><input type="radio" name="both" id="both_white" checked="checked"></input>無し</label></td>
+<td>    <label><input type="radio" name="both" id="both_globe"></input>地球儀もどき</label></td>
+<td>    <label><input type="radio" name="both" id="both_soccor"></input>サッカーボールもどき</label></td>
+<td>    <label><input type="radio" name="both" id="both_star"></input>星</label></td>
+<td>    <label><input type="radio" name="both" id="both_stone"></input>岩</label></td>
+<td>    <label><input type="radio" name="both" id="both_separate"></input>別々に設定</label></td>
+</tr>
+<tr><th>テクスチャ:</th>
+<td>    <label><input type="radio" name="texture" id="texture_white" checked="checked"></input>無し</label></td>
+<td>    <label><input type="radio" name="texture" id="texture_globe"></input>地球儀もどき</label></td>
+<td>    <label><input type="radio" name="texture" id="texture_soccor"></input>サッカーボールもどき</label></td>
+<td>    <label><input type="radio" name="texture" id="texture_star"></input>箱</label></td>
+<td>    <label><input type="radio" name="texture" id="texture_stone"></input>岩</label></td>
+<td>    <label><input type="radio" name="texture" id="texture_landscape"></input>屋外</label></td>
+</tr>
+<tr><th>バンプマップ:</th>
+<td>    <label><input type="radio" name="bump" id="bump_white" checked="checked"></input>無し</label></td>
+<td>    <label><input type="radio" name="bump" id="bump_globe"></input>地球儀もどき</label></td>
+<td>    <label><input type="radio" name="bump" id="bump_soccor"></input>サッカーボールもどき</label></td>
+<td>    <label><input type="radio" name="bump" id="bump_star"></input>星</label></td>
+<td>    <label><input type="radio" name="bump" id="bump_stone"></input>岩</label></td>
+<td>    <label><input type="radio" name="bump" id="bump_stripe"></input>ストライプ岩</label></td>
+</tr>
+</table>
+<p>
+    <label><input type="checkbox" id="ambient_mapping"/>環境反射マッピング</label>
+</p>
+
+<p>
+    バンプマップのきつさ： <input id="shift" type="range" min="0" max="1000" step="1" value="50"></input>
+</p>
+<p>
+    オーレン・ネイヤー反射率モデルのroughness: <input id="roughness" type="range" min="0" max="100" step="1" value="50"></input>
+</p>
+
+<p>
+    赤： <input id="color_r" type="range" min="0" max="255" step="1" value="255"></input>
+</p>
+<p>
+    緑： <input id="color_g" type="range" min="0" max="255" step="1" value="255"></input>
+</p>
+<p>
+    青： <input id="color_b" type="range" min="0" max="255" step="1" value="255"></input>
+</p>
+<p>
+        <label><input type="checkbox" id="ambient" checked="checked"></input>環境光</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    <label><input type="checkbox" id="diffuse" checked="checked"></input>拡散反射光</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    <label><input type="checkbox" id="specular" checked="checked"></input>鏡面反射光</label>
+</p>
+
+<p>
+    左から順に、ランバート反射、オーレン・ネイヤー反射、磨いた金属風の異方性反射もどき、トゥーンシェードもどき、トーン処理もどきです。
+    オーレン・ネイヤー反射は、
+WikiPediaの“オーレン・ネイヤー反射 (<a href="https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%BC%E3%83%AC%E3%83%B3%E3%83%BB%E3%83%8D%E3%82%A4%E3%83%A4%E3%83%BC%E5%8F%8D%E5%B0%84">https://ja.wikipedia.org/wiki/オーレン・ネイヤー反射</a>)”や、
+そのリンク先の“M. Oren and S.K. Nayar, "Generalization of Lambert's Reflectance Model". SIGGRAPH. pp.239-246, Jul, 1994(<a href="http://www1.cs.columbia.edu/CAVE/publications/pdfs/Oren_SIGGRAPH94.pdf">http://www1.cs.columbia.edu/CAVE/publications/pdfs/Oren_SIGGRAPH94.pdf</a>)”を参考に実装してみたものです。
+実装に間違があったらすみません。
+トゥーンシェードもどきは特定の明るさ以上を原色、それ未満を黒にするだけの雑な処理です。
+トーン処理もどきは何となく雰囲気です。
+“環境反射マッピング”はテクスチャを“屋外”にしてバンプマッピングを付けると良い感じです。
+</p>
+
+<h2>注意</h2>
+<p>テクスチャの貼り付け位置は適当なので色々とズレていますがご容赦下さい。
+    特に地球儀もどきは全体的にズレているほか、テクスチャとバンプマップもズレています。
+    ぱっと見のそれっぽさだけを手軽に追求した結果です。</p>
+<p>
+    地球儀もどきのバンプマップのデータは、
+    NOAA National Centers for Environmental Information (NCEI)のウェブサイト、
+“ETOPO Global Relief Model(<a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">https://www.ncei.noaa.gov/products/etopo-global-relief-model</a>)”の
+    “60 Arc-Second Resolution”を元に独自に編集して作成しています。
+</p>
+<p>
+    地球儀もどきのテクスチャマップのデータは、
+    国土地理院のウェブサイト、
+    “地理院地図 / GSI Maps｜国土地理院 (<a href="https://maps.gsi.go.jp/">https://maps.gsi.go.jp/</a>)”から、
+    写真のデータを元に、抜けている海の部分を適当に埋めるなど独自に編集して作成しています。
+
+</p>
+
+</div>
+</div>
+
+
+</body>
+</html>

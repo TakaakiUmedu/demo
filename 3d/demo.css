@@ -1,0 +1,18 @@
+div#main{
+    display: flex;
+    >div{
+        padding: 1rem;
+    }
+}
+table#matrix{
+    font-size: small;
+}
+td.matrix, td.matrix_like{
+    border: 2px solid #ddf;
+}
+input[type="text"]{
+    width: 4em;
+}
+p#errors{
+    color: red;
+}

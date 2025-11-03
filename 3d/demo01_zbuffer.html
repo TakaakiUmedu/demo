@@ -1,0 +1,42 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<link rel="stylesheet" href="demo.css"></link>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<title>Zバッファ</title>
+<script src="lib.base.js"></script>
+<script src="lib.ajax.js"></script>
+<script src="lib.matrix.js"></script>
+<script src="lib.webgl.js"></script>
+<script src="model.js"></script>
+<script src="demo.js"></script>
+<script src="demo01_zbuffer.js"></script>
+</head>
+<body>
+
+<h1>Zバッファ</h1>
+<div id="main">
+<p>
+<canvas width="640" height="640" id="canvas" style="background: black;"></canvas>
+</p>
+<div>
+<p> 
+    <label><input type="checkbox" id="moving"/>自動で動かす</label>
+</p>
+<p>
+    <label><input type="radio" name="show" id="show" checked="checked"></input>普通に描写</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    <label><input type="radio" name="show" id="z"></input>Zバッファ(っぽいもの)を表示</label>
+</p>
+
+<p>
+    “Zバッファ(っぽいもの)を表示”を選ぶと、ピクセルの色の代わりにピクセルのZ進度が描かれる。
+</p>
+</div>
+</div>
+
+
+</body>
+</html>

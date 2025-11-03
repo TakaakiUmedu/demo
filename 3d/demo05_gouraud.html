@@ -1,0 +1,48 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" href="demo.css"></link>
+<title>グーローシェーディング・フォンシェーディング</title>
+<script src="lib.base.js"></script>
+<script src="lib.ajax.js"></script>
+<script src="lib.matrix.js"></script>
+<script src="lib.webgl.js"></script>
+<script src="model.js"></script>
+<script src="demo.js"></script>
+<script src="demo05_gouraud.js"></script>
+</head>
+<body>
+
+<h1>グーローシェーディング・フォンシェーディング</h1>
+<div id="main">
+<p>
+<canvas width="640" height="640" id="canvas" style="background: black;"></canvas>
+</p>
+<div>
+<p>
+<label><input type="checkbox" id="moving" checked="checked"/>自動で動かす</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    &nbsp;
+ポリゴン数: 
+    <label><input type="radio" name="count" id="count8"></input>8</label>
+    <label><input type="radio" name="count" id="count32"></input>32</label>
+    <label><input type="radio" name="count" id="count128"></input>128</label>
+    <label><input type="radio" name="count" id="count512" checked="checked"></input>512</label>
+    <label><input type="radio" name="count" id="count2048"></input>2048</label>
+    <label><input type="radio" name="count" id="count8192"></input>8192</label>
+    <label><input type="radio" name="count" id="count32768"></input>32768</label>
+</p>
+
+<p>右端の上段はグーローシェーディングで下段がフォンシェーディング。</p>
+<p>頂点のインデックスに16ビット整数型を使っているため32768ポリゴンの場合は正しく表示できない。
+    各面が平面として描写される中央のモデルの場合、1ポリゴン毎に3つの頂点が必要なため16ビットでは足りなくなるため。
+    グーローシェーディング、フォンシェーディングの場合は1つの頂点を隣接する複数のポリゴンで共有するためまだ余裕がある。
+</p>
+</div>
+</div>
+
+</body>
+</html>

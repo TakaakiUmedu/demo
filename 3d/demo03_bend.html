@@ -1,0 +1,49 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<link rel="stylesheet" href="demo.css"></link>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<title>ポリゴンモデルを曲げる</title>
+<script src="lib.base.js"></script>
+<script src="lib.ajax.js"></script>
+<script src="lib.matrix.js"></script>
+<script src="lib.webgl.js"></script>
+<script src="model.js"></script>
+<script src="demo.js"></script>
+<script src="demo03_bend.js"></script>
+</head>
+<body>
+
+<h1>ポリゴンモデルを曲げる</h1>
+<div id="main">
+<p>
+<canvas width="640" height="640" id="canvas" style="background: black;"></canvas>
+</p>
+<div>
+<p>
+   <label><input type="radio" name="show" id="cube" checked="checked"></input>直方体</label>
+   <label><input type="radio" name="show" id="wireframe"></input>ワイヤフレーム</label>
+   &nbsp;&nbsp;&nbsp;
+   曲げ幅： <input id="width" type="range" min="1" max="100" step="1" value="50"></input>
+<p>
+      x軸周りの回転： <input id="x" type="range" min="-180" max="180" step="1" value="0" style="width:20rem;"></input>
+</p>
+<p>
+      y軸周りの回転： <input id="y" type="range" min="-180" max="180" step="1" value="0" style="width:20rem;"></input>
+</p>
+<p>
+      z軸周りの回転： <input id="z" type="range" min="-180" max="180" step="1" value="50" style="width:20rem;"></input>
+</p>
+
+
+<p>
+   奥の直方体は動かない。上記の回転設定で手前の直方体を回せる。
+   真ん中の直方体は、左の端は奥の直方体と同じ座標変換を、左の端は手前の直方体と同じ座標変換を適用している。
+   その間は、2つの座標変換で得られる座標を線形補間している。線形補間は曲げ幅の設定で調整出来て、
+   0にすると中央部分だけ補間、100にすると端から端まで補間。
+</p>
+</div>
+</div>
+
+</body>
+</html>

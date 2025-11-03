@@ -1,0 +1,70 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" href="demo.css"></link>
+<title>3Dモデルのデータ構造</title>
+<script src="lib.base.js"></script>
+<script src="lib.ajax.js"></script>
+<script src="lib.matrix.js"></script>
+<script src="lib.webgl.js"></script>
+<script src="model.js"></script>
+<script src="demo.js"></script>
+<script src="demo06_model.js"></script>
+</head>
+<body>
+
+<h1>3Dモデルのデータ構造</h1>
+<div id="main">
+<p>
+<canvas width="640" height="640" id="canvas" style="background: black;"></canvas>
+</p>
+<div>
+<p>    
+<label><input type="checkbox" id="moving"/>自動で動かす</label>
+</p>
+<p>
+    法線のランダム度合い: <input id="normal_random" type="range" min="0" max="100" step="1" value="0"></input>
+</p>
+<p>
+    色: 
+    <label><input type="radio" name="color" id="color_single" checked="checked"></input>単色</label>
+    <label><input type="radio" name="color" id="color_rainbow"></input>レインボー</label>
+    <label><input type="radio" name="color" id="color_anarchy"></input>アナーキー</label>
+</p>
+<p>
+頂点の擬似面: 
+<label><input type="checkbox" id="vertex" checked="checked"></input>表示</label>
+&nbsp;
+&nbsp;
+&nbsp;
+<label><input type="checkbox" id="vertexframe"></input>枠を表示</label>
+
+&nbsp;
+&nbsp;
+&nbsp;
+大きさ： <input id="scale" type="range" min="1" max="100" step="1" value="30"></input>
+</p>
+<p>
+    <label><input type="checkbox" id="wireframe" checked="checked"></input>ワイヤフレーム</label>
+    <label><input type="radio" name="show" id="none" ></input>無し</label>
+    <label><input type="radio" name="show" id="polygon" ></input>ポリゴン</label>
+    <label><input type="radio" name="show" id="gouraud" ></input>グーローシェーディング</label>
+    <label><input type="radio" name="show" id="phong" ></input>フォンシェーディング</label>
+</p>
+
+<ul>
+<li>各頂点に仮想的な面がくっついていて、各ポリゴンはそういった頂点3つを繋いでる</li>
+<li>各頂点のデータは、その仮想的な面の色や法線、テクスチャマッピングを行う場合はテクスチャ上の座標のデータなどを持つ</li>
+<li>法線は、その頂点を囲むポリゴンの法線の中間的な値(平均なり加重平均なり)でも良いし、3Dモデルのデザイナが自由に決めても良い。なお、変な値にすると変な見た目になる</li>
+<li>グーローシェーディングの場合は、各々の仮想的な面の色合いを光の反射シミュレーションで求め、ポリゴン内部は3頂点の色を比例配分なりした色で塗っていく</li>
+<li>フォンシェーディングの場合は、ポリゴン内の各ピクセルを塗る際に、そのピクセルに相当する極小の面は、3つの頂点の仮想面のデータの荷重平均を取った色や法線を持っていると見なし、光の反射シミュレーションを行う</li>
+
+
+</ul>
+</div>
+</div>
+
+
+</body>
+</html>
