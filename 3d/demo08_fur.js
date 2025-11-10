@@ -128,9 +128,11 @@
 
 		GL.ms.push();
 		GL.ms.multiply(Demo.rot_quartanion.to_matrix());
-		GL.set_program("phong_texture");
-		GL.draw_model(obj.model);
-		//GL.draw_model(obj.get_gl_wireframe_model(GL));
+		if(document.getElementById("show_model").checked){
+			GL.set_program("phong_texture");
+			GL.draw_model(obj.model);
+			//GL.draw_model(obj.get_gl_wireframe_model(GL));
+		}
 
 		//GL.gl.disable(GL.gl.DEPTH_TEST);
 		GL.gl.enable(GL.gl.BLEND);
@@ -142,9 +144,11 @@
 		
 		GL.gl.depthMask(false);	
 		if(!document.getElementById("fin_hide").checked){
-			GL.set_program("fur_fin");
 			GL.set_uniform_parameter("uFlag", document.getElementById("fin_show_all").checked ? 0 : 1);				
 			GL.set_uniform_parameter("uFinLength", parseFloat(document.getElementById("fin_length").value) / 100.0);
+			GL.set_uniform_parameter("uDensity", parseFloat(document.getElementById("fin_density").value) / 10.0);
+			GL.set_uniform_parameter("uThickness", parseFloat(document.getElementById("fin_thickness").value) / 10.0);
+			GL.set_program("fur_fin");
 
 			{
 				const objs = [];
@@ -165,8 +169,10 @@
 		}
 		GL.ms.pop();
 		if(!document.getElementById("shell_hide").checked){
-			const length = parseFloat(document.getElementById("shell_length").value) / 100.0;
 			GL.set_uniform_parameter("uFlag", document.getElementById("shell_show_all").checked ? 0 : 1);				
+			GL.set_uniform_parameter("uDensity", parseFloat(document.getElementById("shell_density").value) / 10.0);
+			GL.set_uniform_parameter("uThickness", parseFloat(document.getElementById("shell_thickness").value) / 10.0);
+			const length = parseFloat(document.getElementById("shell_length").value) / 100.0;
 			for(let k = 0; k < NUM_LAYERS; k ++){
 				const r = (k + 1) / NUM_LAYERS;
 				GL.ms.push();

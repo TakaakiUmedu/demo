@@ -16,15 +16,19 @@
 			Dragging.x = event.clientX;
 			Dragging.y = event.clientY;
 		}
+		event.preventDefault();
 	}
 	function mouse_out(event){
 		mouse_up(event);
+		event.preventDefault();
 	}
 	function mouse_up(event){
 		Dragging = null;
+		event.preventDefault();
 	}
 	function mouse_down(event){
 		Dragging = {x: event.clientX, y: event.clientY};
+		event.preventDefault();
 	}
 
    	function add_slider_values(){
@@ -132,6 +136,11 @@
 		document.getElementById("canvas").addEventListener("mouseup", mouse_up);
 		document.getElementById("canvas").addEventListener("mousemove", mouse_move);
 		document.getElementById("canvas").addEventListener("mouseout", mouse_out);
+
+		document.getElementById("canvas").addEventListener("touchstart", mouse_down);
+		document.getElementById("canvas").addEventListener("touchend", mouse_up);
+		document.getElementById("canvas").addEventListener("touchmove", mouse_move);
+		document.getElementById("canvas").addEventListener("touchend", mouse_out);
 
 		Demo.GL = GL = new LIB.GL("canvas");
 

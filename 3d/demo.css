@@ -4,6 +4,19 @@ div#main{
         padding: 1rem;
     }
 }
+@media (orientation: landscape) {
+  div#main {
+    flex-direction: row;
+  }
+}
+
+@media (orientation: portrait) {
+  div#main {
+    flex-direction: column;
+  }
+}
+
+
 table#matrix{
     font-size: small;
 }

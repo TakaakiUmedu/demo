@@ -6,25 +6,22 @@
 	
 	let GL;
 	
-	let OBJ_CUBE, OBJ_CUBE_WIREFRAME;
+	let OBJ_CUBE, OBJ_CUBE_WIREFRAME, OBJ_CUBE_SUB, OBJ_CUBE_WIREFRAME_SUB;
 	function initialize(){
 		Demo.initialize(draw);
 		GL = Demo.GL;
 		
-		const shaders = ["gouraud", "phong", "phong_texture", "phong_texture_bump", "phong_band"];
+		const shaders = ["phong", "phong_band"];
 		for(const shader of shaders){
 			GL.load_shader(shader);
 		}
 		
-		Demo.load_textures(["texture_white.png", "texture_stone.png", "bump_star.png", "bump_stone.png", "bump_stripe.png"], (textures)=>{
-			const color = new Color(1.0, 1.0, 1.0, 1.0);
-			{
-				let obj = Model.create_cube_model(color, [["uTexture", textures[0]], ["uExtraTexture", textures[2]]], [24, 3, 3]);
-				OBJ_CUBE = obj.create_gl_model(GL);
-				OBJ_CUBE_WIREFRAME = obj.create_gl_wireframe_model(GL);
-			}
-		});
-
+		const obj = Model.create_cube_model(new Color(0.0, 1.0, 1.0, 1.0), [], [24, 3, 3]);
+		const obj_sub = Model.create_cube_model(new Color(1.0, 1.0, 0.0, 1.0), [], [24, 3, 3]);
+		OBJ_CUBE = obj.create_gl_model(GL);
+		OBJ_CUBE_WIREFRAME = obj.create_gl_wireframe_model(GL);
+		OBJ_CUBE_SUB = obj_sub.create_gl_model(GL);
+		OBJ_CUBE_WIREFRAME_SUB = obj_sub.create_gl_wireframe_model(GL);
 	}
 
 	function draw(){
@@ -38,6 +35,9 @@
 		GL.uniform_parameters["uFlagSpecular"] = 0;
 		GL.uniform_parameters["uWorldMatrixSub"] = GL.ms.top();
 		GL.uniform_parameters["uWidth"] = parseFloat(document.getElementById("width").value) / 100.0;
+		GL.uniform_parameters["uPower"] = parseFloat(document.getElementById("power").value);
+		GL.uniform_parameters["uExtraColor"] = [1.0, 1.0, 0.0, 1.0];
+		GL.uniform_parameters["uLightColor"] = [1.0, 1.0, 1.0, 1.0];
 		
 		GL.set_ambient_light([0.3, 0.3, 0.3]);
 		GL.set_parallel_light(new Vector3(-1, -1, -2).n().to_a());
@@ -77,9 +77,17 @@
 				GL.set_program("phong");
 			}
 			if(document.getElementById("cube").checked){
-				GL.draw_model(OBJ_CUBE);
+				if(i < 2){
+					GL.draw_model(OBJ_CUBE);
+				}else{
+					GL.draw_model(OBJ_CUBE_SUB);
+				}
 			}else{
-				GL.draw_model(OBJ_CUBE_WIREFRAME);
+				if(i < 2){
+					GL.draw_model(OBJ_CUBE_WIREFRAME);
+				}else{
+					GL.draw_model(OBJ_CUBE_WIREFRAME_SUB);
+				}
 			}
 
 			GL.ms.pop();

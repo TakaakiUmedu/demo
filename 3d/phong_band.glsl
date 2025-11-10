@@ -6,12 +6,25 @@ uniform   mat4 uWorldMatrix;
 uniform   mat4 uWorldMatrixSub;
 uniform   mat4 uViewMatrix;
 uniform   float uWidth;
+uniform   float uPower;
+uniform   vec4 uExtraColor;
 varying   vec4 vColor;
 varying   vec3 vPosition;
 varying   vec3 vNormal;
 
+
 void main(void){
-	float r = clamp(aPosition.x / uWidth + 0.5, 0.0, 1.0);
+	float d = aPosition.x / uWidth + 0.5;
+	float r;
+	if(d <= 0.0){
+		r = 0.0;
+	}else if(d >= 1.0){
+		r = 1.0;
+	}else{
+		float a = pow(1.0 / d, uPower);
+		float b = pow(1.0 / (1.0 - d), uPower);
+		r = b / (a + b);
+	}
 	vec4 pos1 = uWorldMatrix * vec4(aPosition, 1.0);
 	vec4 pos2 = uWorldMatrixSub * vec4(aPosition, 1.0);
 	vec4 pos = mix(pos1, pos2, r);
@@ -19,7 +32,7 @@ void main(void){
 	vec3 normal1 = (uWorldMatrix * vec4(aNormal, 0.0)).xyz;
 	vec3 normal2 = (uWorldMatrixSub * vec4(aNormal, 0.0)).xyz;
 	vNormal = mix(normal1, normal2, r);
-	vColor = aColor;
+	vColor = mix(aColor, uExtraColor, r);
 	vPosition = pos.xyz;
 	gl_Position = uViewMatrix * pos;
 }

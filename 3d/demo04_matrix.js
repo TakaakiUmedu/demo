@@ -167,6 +167,7 @@
 	function draw(){
 		GL.gl.clear(GL.gl.COLOR_BUFFER_BIT | GL.gl.DEPTH_BUFFER_BIT);
 		GL.gl.enable(GL.gl.DEPTH_TEST);
+		GL.uniform_parameters["uLightColor"] = [1.0, 1.0, 1.0, 1.0];
 
 		
 		GL.set_ambient_light([0.4, 0.4, 0.4]);

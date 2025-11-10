@@ -36,6 +36,8 @@ uniform   int uFlag;
 uniform   float uFurOffset;
 
 uniform   float uShift;
+uniform   float uThickness;
+uniform   float uDensity;
 
 varying   vec3 vNormal;
 varying   vec3 vTangent;
@@ -47,24 +49,14 @@ varying   vec2 vTextureCoordinate;
 //#include <printf_texture>
 
 void main(void){
-	float filterColor = texture2D(uExtraTexture, vTextureCoordinate * 2.0).r;
-
-//	gl_FragColor = vec4(10.0, 0.0, 0.0, 10.0);
-//	return;
-
-//	gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
-//	return;
-	
-//	if(uFurOffset > 0.1){
-//		discard;
-//	}
+	float filterColor = texture2D(uExtraTexture, vTextureCoordinate * 2.0 * uDensity).r;
 
 	vec3  normal = normalize(vNormal);
 	vec3  eyeVector = normalize(vPosition - uEyePosition);
 	vec3  halfLE   = normalize(uParallelLightV + eyeVector);
 
 	float a;
-	a = filterColor - uFurOffset;
+	a = filterColor * uThickness - uFurOffset;
 
 	if(uFlag == 1){
 		a *= clamp((pow(abs(dot(normal, eyeVector)), 1.0) - 0.3) * 1.5, 0.0, 1.0);

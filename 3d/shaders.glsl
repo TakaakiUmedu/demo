@@ -45,7 +45,8 @@ uniform   float uRho;
 
 uniform   vec4 uColor;
 
-uniform   float uShift;
+uniform   float uShiftBump;
+uniform   float uShiftParallax;
 uniform   vec2 uBumpRatio;
 
 varying   float vScale;
@@ -75,17 +76,22 @@ void main(void){
 	float height = texture2D(uExtraTexture, textureCoordinate * uBumpRatio).a;
 
 	vec3 texNormal;
-	if(uShift == 0.0){
+	if(uShiftBump == 0.0 && uShiftParallax == 0.0){
 		texNormal = vec3(0.0, 0.0, 1.0);
 	}else{
 		vec3 eyeDiff = normalize(tex_mat_r * eyeVector);
-		float shift = uShift * vScale / 100.0;
-		vec2 textureShift = eyeDiff.xy * (height * shift / 50.0);
+		float shiftParallax = uShiftParallax * vScale / 100.0;
+		float shiftBump = uShiftBump * vScale / 100.0;
+		vec2 textureShift = eyeDiff.xy * (height * shiftParallax / 50.0);
 		textureShift.y = -textureShift.y;
 		textureCoordinate -= textureShift;
 		vec4 bumpData = texture2D(uExtraTexture, textureCoordinate * uBumpRatio);
 		bumpData -= 0.5;
-		texNormal = normalize(vec3(bumpData.x * shift, -bumpData.y * shift, bumpData.z));
+		if(shiftBump == 0.0){
+			texNormal = vec3(0.0, 0.0, 1.0);
+		}else{
+			texNormal = normalize(vec3(bumpData.x * shiftBump, -bumpData.y * shiftBump, bumpData.z));
+		}
 	}
 
 	vec3 normal = normalize(tex_mat * texNormal);

@@ -45,6 +45,9 @@ uniform   vec3 uEyePosition;
 uniform   sampler2D uTexture;
 uniform   sampler2D uExtraTexture;
 uniform   int uFlag;
+uniform   float uThickness;
+uniform   float uDensity;
+
 //uniform   float uFurOffset;
 
 //uniform   float uShift;
@@ -60,7 +63,7 @@ varying   vec2 vExtraTextureCoordinate;
 //#include <printf_texture>
 
 void main(void){
-	float filterColor = texture2D(uExtraTexture, vec2(vExtraTextureCoordinate.x, 1.0 - vExtraTextureCoordinate.y)).r;
+	float filterColor = texture2D(uExtraTexture, vec2(vExtraTextureCoordinate.x * uDensity, 1.0 - vExtraTextureCoordinate.y)).r;
 
 	vec3  normal = normalize(vNormal);
 	vec3  eyeVector = normalize(vPosition - uEyePosition);
@@ -78,7 +81,7 @@ void main(void){
 
 	specular = 0.0;
 	gl_FragColor.xyz = clamp(ambient + diffuse + specular, 0.0, 1.0);
-	gl_FragColor.w = clamp(filterColor, 0.0, 1.0);
+	gl_FragColor.w = clamp(filterColor * uThickness, 0.0, 1.0);
 	//gl_FragColor.w = 1.0;
 }
 #end fragment_shader

@@ -3,7 +3,7 @@
 <head>
 <meta http-equiv="content-type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" href="demo.css"></link>
-<title>ファーシェーダ(シェル方式)</title>
+<title>ファーシェーダ</title>
 <script src="lib.base.js"></script>
 <script src="lib.ajax.js"></script>
 <script src="lib.matrix.js"></script>
@@ -14,18 +14,17 @@
 </head>
 <body>
 
-<h1>ファーシェーダ(シェル方式)</h1>
+<h1>ファーシェーダ</h1>
 <div id="main">
 <p>
 <canvas width="640" height="640" id="canvas" style="background: black;"></canvas>
 </p>
 <div>
 <p>
-    <input type="checkbox" id="moving"/>自動で動かす</label>
-    &nbsp;
-    &nbsp;
-    &nbsp;
-    &nbsp;
+    <label></label><input type="checkbox" id="moving"/>自動で動かす</label>
+</p>
+<p>
+    <input type="checkbox" id="show_model" checked="checked"/>中身を表示</label>&nbsp;&nbsp;&nbsp;&nbsp;
     モデル: <label><input type="radio" name="show" id="show_globe" checked="checked"></input>球体</label>
     <label><input type="radio" name="show" id="show_cube" ></input>立方体</label>
     &nbsp;&nbsp;&nbsp;&nbsp;
@@ -40,18 +39,38 @@
     <label><input type="radio" name="shell" id="shell_hide" ></input>非表示</label>
     <label><input type="radio" name="shell" id="shell_show" checked="checked">中央部のみ表示</input></label>
     <label><input type="radio" name="shell" id="shell_show_all"></input>周辺部まで表示</label>
+</p>
+<p>
     &nbsp;&nbsp;毛の長さ： <input id="shell_length" type="range" min="0" max="100" step="1" value="10"></input>
     &nbsp;&nbsp;層の数： <input id="layers" type="range" min="0" max="100" step="1" value="10"></input>
 </p>
+<p>
+    &nbsp;&nbsp;毛の密度： <input id="shell_density" type="range" min="1" max="30" step="1" value="10"></input>
+    &nbsp;&nbsp;毛の太さ： <input id="shell_thickness" type="range" min="1" max="30" step="1" value="10"></input>
+</p>
+
+
 <p>
     【フィン】&nbsp;&nbsp; 
     <label><input type="radio" name="fin" id="fin_hide" ></input>非表示</label>
     <label><input type="radio" name="fin" id="fin_show" checked="checked">周辺部のみ表示</input></label>
     <label><input type="radio" name="fin" id="fin_show_all"></input>中央部まで表示</label>
-    &nbsp;&nbsp;毛の長さ： <input id="fin_length" type="range" min="0" max="100" step="1" value="10"></input>
 </p>
+<p>
+&nbsp;&nbsp;毛の長さ： <input id="fin_length" type="range" min="0" max="100" step="1" value="10"></input>
+</p>
+<p>
+&nbsp;&nbsp;毛の密度： <input id="fin_density" type="range" min="1" max="30" step="1" value="10"></input>
+&nbsp;&nbsp;毛の太さ： <input id="fin_thickness" type="range" min="1" max="30" step="1" value="10"></input>
+</p>
+    
 
 <p>フィンは無理矢理雑なZソートで描画しています。</p>
+<p>毛の密度は、毛の形状用のテクスチャの拡大率を変化させるパラメータです。
+    毛の太さは、シェルの方は毛を描くかどうかの閾値を、フィンの方は毛の透明度を変化させています。
+    とりあえず調整出来るパラメータなので調整機能を付けてみただけで、
+    いまいち言葉通りの結果になっておらず、ちゃんと機能させるにはもうちょっと工夫が要りそうです。
+</p>
 </div>
 </div>
 

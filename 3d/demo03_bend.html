@@ -24,7 +24,14 @@
    <label><input type="radio" name="show" id="cube" checked="checked"></input>直方体</label>
    <label><input type="radio" name="show" id="wireframe"></input>ワイヤフレーム</label>
    &nbsp;&nbsp;&nbsp;
+</p>
+
+<p>
    曲げ幅： <input id="width" type="range" min="1" max="100" step="1" value="50"></input>
+</p>
+<p>
+   重み付け指数： <input id="power" type="range" min="1.0" max="5.0" step="0.1" value="2.0"></input>
+</p>
 <p>
       x軸周りの回転： <input id="x" type="range" min="-180" max="180" step="1" value="0" style="width:20rem;"></input>
 </p>
@@ -39,7 +46,8 @@
 <p>
    奥の直方体は動かない。上記の回転設定で手前の直方体を回せる。
    真ん中の直方体は、左の端は奥の直方体と同じ座標変換を、左の端は手前の直方体と同じ座標変換を適用している。
-   その間は、2つの座標変換で得られる座標を線形補間している。線形補間は曲げ幅の設定で調整出来て、
+   その間は、2つの座標変換で得られる座標を、「1-距離の“重み付け指数”乗」を重みとして、重み付け平均して計算している。
+   線形補間は曲げ幅の設定で調整出来て、
    0にすると中央部分だけ補間、100にすると端から端まで補間。
 </p>
 </div>

@@ -18,7 +18,7 @@
 <div id="main">
 <p>
 <canvas width="640" height="640" id="canvas" style="background: black;"></canvas><br/>
-モデルをダブルクリックで拡大。
+モデルをダブルクリックで拡大。再度のダブルクリックで戻る。
 </p>
 <div>
 <p> 
@@ -60,7 +60,10 @@
 </p>
 
 <p>
-    バンプマップのきつさ： <input id="shift" type="range" min="0" max="1000" step="1" value="50"></input>
+    バンプマップのきつさ： <input id="shift_bump" type="range" min="0" max="1000" step="1" value="50"></input>
+</p>
+<p>
+    視差マップのきつさ： <input id="shift_parallax" type="range" min="0" max="1000" step="1" value="50"></input>
 </p>
 <p>
     オーレン・ネイヤー反射率モデルのroughness: <input id="roughness" type="range" min="0" max="100" step="1" value="50"></input>
@@ -89,6 +92,8 @@
 
 <p>
     左から順に、ランバート反射、オーレン・ネイヤー反射、磨いた金属風の異方性反射もどき、トゥーンシェードもどき、トーン処理もどきです。
+    良い感じになるシェーダ、テクスチャ、バンプマッピング、設定の組み合わせとそうでない組み合わせがあります。
+    異方性反射もどきのみ、鏡面反射光が変化します。他は拡散反射光のアルゴリズム切り替えです。
     オーレン・ネイヤー反射は、
 WikiPediaの“オーレン・ネイヤー反射 (<a href="https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%BC%E3%83%AC%E3%83%B3%E3%83%BB%E3%83%8D%E3%82%A4%E3%83%A4%E3%83%BC%E5%8F%8D%E5%B0%84">https://ja.wikipedia.org/wiki/オーレン・ネイヤー反射</a>)”や、
 そのリンク先の“M. Oren and S.K. Nayar, "Generalization of Lambert's Reflectance Model". SIGGRAPH. pp.239-246, Jul, 1994(<a href="http://www1.cs.columbia.edu/CAVE/publications/pdfs/Oren_SIGGRAPH94.pdf">http://www1.cs.columbia.edu/CAVE/publications/pdfs/Oren_SIGGRAPH94.pdf</a>)”を参考に実装してみたものです。
@@ -96,6 +101,7 @@ WikiPediaの“オーレン・ネイヤー反射 (<a href="https://ja.wikipedia.
 トゥーンシェードもどきは特定の明るさ以上を原色、それ未満を黒にするだけの雑な処理です。
 トーン処理もどきは何となく雰囲気です。
 “環境反射マッピング”はテクスチャを“屋外”にしてバンプマッピングを付けると良い感じです。
+バンプマップはテクスチャ毎に貼る際の倍率が変化するようにしてありますが調整は適当です。
 </p>
 
 <h2>注意</h2>

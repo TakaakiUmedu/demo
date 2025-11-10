@@ -126,10 +126,6 @@
 	const ZOOM_COUNT = 500;
 	const ZOOM_R = 8;
 	function draw(){
-		let shift = document.getElementById("shift");
-		if(shift){
-			GL.uniform_parameters["uShift"] = parseFloat(shift.value);
-		}
 		GL.uniform_parameters["uBumpRatio"] = [1.0, 1.0];
 		GL.uniform_parameters["uRho"] = 1.0;
 		GL.uniform_parameters["uRoughness"] = 10.0;
@@ -139,6 +135,9 @@
 		GL.uniform_parameters["uFlagAmbient"] = document.getElementById("ambient").checked ? 0 : 1;
 		GL.uniform_parameters["uFlagDiffuse"] = document.getElementById("diffuse").checked ? 0 : 1;
 		GL.uniform_parameters["uFlagSpecular"] = document.getElementById("specular").checked ? 0 : 1;
+
+		GL.uniform_parameters["uShiftBump"] = parseFloat(document.getElementById("shift_bump").value);
+		GL.uniform_parameters["uShiftParallax"] = parseFloat(document.getElementById("shift_parallax").value);
 
 		const shaders = [0, 1, 2, 3, 4];
 		GL.set_ambient_light([0.4, 0.4, 0.4]);

@@ -274,6 +274,14 @@
 				m[ 2] * v.x + m[ 6] * v.y + m[10] * v.z + m[14]
 			);
 		},
+		multiply_v4: function(m, v){
+			const w = m[ 3] * v.x + m[ 7] * v.y + m[11] * v.z + m[15];
+			return new Vector3(
+				(m[ 0] * v.x + m[ 4] * v.y + m[ 8] * v.z + m[12]) / w,
+				(m[ 1] * v.x + m[ 5] * v.y + m[ 9] * v.z + m[13]) / w,
+				(m[ 2] * v.x + m[ 6] * v.y + m[10] * v.z + m[14]) / w
+			);
+		},
 		add: function(dst, m1, m2){
 			for(var i = 0; i < 16; i ++){
 				dst[i] = m1[i] + m2[i];
@@ -610,5 +618,6 @@
 	LIB.MatrixStack = MatrixStack;
 	LIB.Matrix4 = Matrix4;
 	LIB.Quartanion = Quartanion;
+	LIB.RawMatrix4 = RawMatrix4;
 	
 })();

@@ -359,7 +359,7 @@
 		
 		return obj;
 	};
-    Model.create_pillar_model = function(color, textures){
+    Model.create_pillar_model = function(color, textures, circle_count){
 		const obj = new Model([
             ["aPosition", Vector3],
             ["aNormal", Vector3],
@@ -369,7 +369,7 @@
         ]);
 		obj.textures = textures;
 
-        const CIRCLE_COUNT = 30;
+        const CIRCLE_COUNT = circle_count !== undefined ? circle_count : 30;
         const points = [];
         for(let j = 0; j < 2; j ++){
             const p = new Vector3(0.0, 0.0, j * 2.0 - 1.0);

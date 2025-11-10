@@ -7,7 +7,6 @@
 		this.canvas = document.getElementById(id);
 		this.gl = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
 		
-		// canvasを黒でクリア(初期化)する
 		this.gl.clearColor(0.0, 0.0, 0.0, 0.0);
 		this.gl.clearDepth(10000.0);
 		this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
@@ -139,11 +138,9 @@
 			}
 		},
 		
-		// VBOを生成する関数
 		create_vbo: function(data){
 			return this.create_obj(this.gl.ARRAY_BUFFER, new Float32Array(data));
 		},
-		// IBOを生成する関数
 		create_ibo: function(data){
 			return this.create_obj(this.gl.ELEMENT_ARRAY_BUFFER, new Int16Array(data));
 		},
@@ -310,7 +307,59 @@
 	
 		is_ready: function(){
 			return this.waitingForLoad == 0;
+		},
+
+		draw_to_texture: function(fbo, texture, depthTexture, width, height, draw){
+			this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, fbo);
+			this.gl.framebufferTexture2D(this.gl.FRAMEBUFFER, this.gl.COLOR_ATTACHMENT0, this.gl.TEXTURE_2D, texture, 0);
+
+			this.gl.framebufferRenderbuffer(this.gl.FRAMEBUFFER, this.gl.DEPTH_ATTACHMENT, this.gl.RENDERBUFFER, depthTexture);
+
+			this.gl.viewport(0, 0, width, height);
+			this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
+
+			draw();
+
+			// RGBA 4バイト (UNSIGNED_BYTE) * 幅 * 高さ の配列を作成
+			const pixels = new Float32Array(width * height * 4);
+
+			this.gl.readPixels(
+				0, 0,
+				width,
+				height,
+				this.gl.RGBA,
+				this.gl.FLOAT, //this.gl.UNSIGNED_BYTE, // 8ビット整数として読み出し（標準的な画像形式向け）
+				pixels
+			);
+
+			// FBOのバインドを解除し、キャンバス描画に戻す
+			this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+
+			this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+
+			// 一時的な2Dキャンバスを作成
+			const tempCanvas = document.createElement('canvas');
+			tempCanvas.width = width;
+			tempCanvas.height = height;
+			const ctx = tempCanvas.getContext('2d');
+
+			// Uint8ArrayのピクセルデータをImageDataオブジェクトに変換
+			const imageData = ctx.createImageData(width, height);
+
+			for(let i = 0; i < pixels.length; i ++){
+				imageData.data[i] = Math.max(0, Math.min(255, Math.round(5 * pixels[i])));
+			}
+
+			// ImageDataを2Dキャンバスに描画
+			ctx.putImageData(imageData, 0, 0);
+
+			// Data URLを取得
+			const dataURL = tempCanvas.toDataURL('image/png'); // 'image/jpeg'なども可能
+
+			// (imgElementをDOMに追加/置き換える)
+			return dataURL;
 		}
+
 	}
 	function on_shader_load_error(message){
 		LIB.debug_output("Shader load error: " + message)
