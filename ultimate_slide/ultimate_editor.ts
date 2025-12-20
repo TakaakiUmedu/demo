@@ -422,9 +422,9 @@ namespace UltimateSlide{
 					}
 				}
 			});
-			Dom.addEventListener(document.body, "mousemove", this.mouseMove);
-			this.svg.addEventListener("mousedown", this.mouseDown);
-			this.svg.addEventListener("mouseup", (event)=> {
+			Dom.addEventListener(document.body, "pointermove", this.mouseMove);
+			this.svg.addEventListener("pointerdown", this.mouseDown);
+			this.svg.addEventListener("pointerup", (event)=> {
 				event.preventDefault();
 				event.stopPropagation();
 				if((event.buttons & 1) === 0){
@@ -793,9 +793,9 @@ namespace UltimateSlide{
 		
 		private addCursorEventListeners(elem: SVGElement){
 			SVG.appendClass(elem, "editor_tile");
-			elem.addEventListener("mouseover", this.cursorOn);
-			elem.addEventListener("mousemove", this.cursorMove);
-			elem.addEventListener("mouseout", this.cursorOut);
+			elem.addEventListener("pointerover", this.cursorOn);
+			elem.addEventListener("pointermove", this.cursorMove);
+			elem.addEventListener("pointerout", this.cursorOut);
 		}
 		
 		private importParts(parts: string[]){
@@ -1539,15 +1539,15 @@ namespace UltimateSlide{
 					Dom.append(this.elems.editor_parts, div);
 					const pointsString = points.join(" ");
 	
-					div.addEventListener("mouseover", (event)=>{
+					div.addEventListener("pointerover", (event)=>{
 						SVG.setAttribute(svg, "class", "cursor");
 						event.preventDefault();
 					});
-					div.addEventListener("mouseleave", (event)=>{
+					div.addEventListener("pointerout", (event)=>{
 						SVG.setAttribute(svg, "class", "");
 						event.preventDefault();
 					});
-					svg.addEventListener("mousedown", (event)=>{
+					svg.addEventListener("pointerdown", (event)=>{
 						if(this.mode === null && this.mode === null){
 							const pos = Vector.construct(event.offsetX, event.offsetY);
 							const path = SVG.polygon(pointsString, "", "");

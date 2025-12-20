@@ -486,7 +486,7 @@ var Lib;
                                     element.addEventListener(event, aValue); // unsafe any = EventListenerObject guarded by Attributes<N>["on*"]
                                 }
                                 else {
-                                    throw new NodeNotFound("invalid event handler specified for \"" + aName.toString() + "\"");
+                                    throw new NodeNotFound("invalid event handler specified for \"" + aNameStr + "\"");
                                 }
                             }
                             else {
@@ -769,7 +769,8 @@ var Lib;
         }
         Dom.clear = clear;
         function hasClass(target, value) {
-            return Lib.hasClass(prepareTarget(target).className, value);
+            let element = prepareTarget(target);
+            return element.className !== undefined && (" " + element.className + " ").indexOf(" " + value + " ") >= 0;
         }
         Dom.hasClass = hasClass;
         function appendClass(target, value) {
@@ -793,14 +794,19 @@ var Lib;
         }
         Dom.remove = remove;
         function removeClass(target, value) {
-            const element = prepareTarget(target);
-            const className = Lib.removeClass(element.className, value);
-            if (className !== null) {
-                element.className = className;
-                return className;
+            let element = prepareTarget(target);
+            if (element.className === undefined || element.className == "") {
+                return "";
             }
             else {
-                return "";
+                let classNames = element.className.split(" ");
+                let newClassNames = [];
+                for (const name of classNames) {
+                    if (name.length > 0 && name != value) {
+                        newClassNames.push(name);
+                    }
+                }
+                return element.className = newClassNames.join(" ");
             }
         }
         Dom.removeClass = removeClass;
@@ -1120,14 +1126,19 @@ var Lib;
         function isPassiveSupported() {
             if (passiveSupported === undefined) {
                 passiveSupported = false;
-                const f = () => { };
-                const options = Object.defineProperty({}, "passive", {
-                    get: function () {
-                        passiveSupported = true;
-                    }
-                });
-                window.addEventListener("test", options, options);
-                window.removeEventListener("test", options, options);
+                try {
+                    const f = () => { };
+                    const options = Object.defineProperty({}, "passive", {
+                        get: function () {
+                            passiveSupported = true;
+                        }
+                    });
+                    window.addEventListener("test", options, options);
+                    window.removeEventListener("test", options, options);
+                }
+                catch (e) {
+                    passiveSupported = false;
+                }
             }
             return passiveSupported;
         }
@@ -3848,9 +3859,9 @@ var UltimateSlide;
                     }
                 }
             });
-            UltimateSlide.Dom.addEventListener(document.body, "mousemove", this.mouseMove);
-            this.svg.addEventListener("mousedown", this.mouseDown);
-            this.svg.addEventListener("mouseup", (event) => {
+            UltimateSlide.Dom.addEventListener(document.body, "pointermove", this.mouseMove);
+            this.svg.addEventListener("pointerdown", this.mouseDown);
+            this.svg.addEventListener("pointerup", (event) => {
                 event.preventDefault();
                 event.stopPropagation();
                 if ((event.buttons & 1) === 0) {
@@ -3993,9 +4004,9 @@ var UltimateSlide;
         }
         addCursorEventListeners(elem) {
             UltimateSlide.SVG.appendClass(elem, "editor_tile");
-            elem.addEventListener("mouseover", this.cursorOn);
-            elem.addEventListener("mousemove", this.cursorMove);
-            elem.addEventListener("mouseout", this.cursorOut);
+            elem.addEventListener("pointerover", this.cursorOn);
+            elem.addEventListener("pointermove", this.cursorMove);
+            elem.addEventListener("pointerout", this.cursorOut);
         }
         importParts(parts) {
             const polygons = [];
@@ -4414,15 +4425,15 @@ var UltimateSlide;
                     UltimateSlide.Dom.append(div, svg);
                     UltimateSlide.Dom.append(this.elems.editor_parts, div);
                     const pointsString = points.join(" ");
-                    div.addEventListener("mouseover", (event) => {
+                    div.addEventListener("pointerover", (event) => {
                         UltimateSlide.SVG.setAttribute(svg, "class", "cursor");
                         event.preventDefault();
                     });
-                    div.addEventListener("mouseleave", (event) => {
+                    div.addEventListener("pointerout", (event) => {
                         UltimateSlide.SVG.setAttribute(svg, "class", "");
                         event.preventDefault();
                     });
-                    svg.addEventListener("mousedown", (event) => {
+                    svg.addEventListener("pointerdown", (event) => {
                         if (this.mode === null && this.mode === null) {
                             const pos = UltimateSlide.Vector.construct(event.offsetX, event.offsetY);
                             const path = UltimateSlide.SVG.polygon(pointsString, "", "");
