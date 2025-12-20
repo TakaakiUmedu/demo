@@ -363,6 +363,18 @@ div#game_top{
 	}
 }
 
+body.editor{
+	touch-action: none;
+}
+
+html, body{
+	overscroll-behavior: none;
+}
+
+html:has(body.editor){
+	touch-action: none;
+}
+
 body{
 	box-sizing: border-box;
 	margin: 0;
@@ -575,6 +587,7 @@ body{
 		}
 	}
 	div#editor_adding{
+/*		pointer-events: none;*/
 		svg{
 			polygon{
 				stroke: var(--color_cursor_back);

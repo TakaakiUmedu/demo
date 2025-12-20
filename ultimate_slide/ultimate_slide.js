@@ -486,7 +486,7 @@ var Lib;
                                     element.addEventListener(event, aValue); // unsafe any = EventListenerObject guarded by Attributes<N>["on*"]
                                 }
                                 else {
-                                    throw new NodeNotFound("invalid event handler specified for \"" + aName.toString() + "\"");
+                                    throw new NodeNotFound("invalid event handler specified for \"" + aNameStr + "\"");
                                 }
                             }
                             else {
@@ -769,7 +769,8 @@ var Lib;
         }
         Dom.clear = clear;
         function hasClass(target, value) {
-            return Lib.hasClass(prepareTarget(target).className, value);
+            let element = prepareTarget(target);
+            return element.className !== undefined && (" " + element.className + " ").indexOf(" " + value + " ") >= 0;
         }
         Dom.hasClass = hasClass;
         function appendClass(target, value) {
@@ -793,14 +794,19 @@ var Lib;
         }
         Dom.remove = remove;
         function removeClass(target, value) {
-            const element = prepareTarget(target);
-            const className = Lib.removeClass(element.className, value);
-            if (className !== null) {
-                element.className = className;
-                return className;
+            let element = prepareTarget(target);
+            if (element.className === undefined || element.className == "") {
+                return "";
             }
             else {
-                return "";
+                let classNames = element.className.split(" ");
+                let newClassNames = [];
+                for (const name of classNames) {
+                    if (name.length > 0 && name != value) {
+                        newClassNames.push(name);
+                    }
+                }
+                return element.className = newClassNames.join(" ");
             }
         }
         Dom.removeClass = removeClass;
@@ -1120,14 +1126,19 @@ var Lib;
         function isPassiveSupported() {
             if (passiveSupported === undefined) {
                 passiveSupported = false;
-                const f = () => { };
-                const options = Object.defineProperty({}, "passive", {
-                    get: function () {
-                        passiveSupported = true;
-                    }
-                });
-                window.addEventListener("test", options, options);
-                window.removeEventListener("test", options, options);
+                try {
+                    const f = () => { };
+                    const options = Object.defineProperty({}, "passive", {
+                        get: function () {
+                            passiveSupported = true;
+                        }
+                    });
+                    window.addEventListener("test", options, options);
+                    window.removeEventListener("test", options, options);
+                }
+                catch (e) {
+                    passiveSupported = false;
+                }
             }
             return passiveSupported;
         }
@@ -2278,146 +2289,143 @@ var Lib;
 /// <reference path="./mylib.dom.ts" />
 /// <reference path="./mylib.ajax.ts" />
 /// <reference path="./mylib.xml.ts" />
-var Lib;
-/// <reference path="./mylib.ts" />
-/// <reference path="./mylib.dom.ts" />
-/// <reference path="./mylib.ajax.ts" />
-/// <reference path="./mylib.xml.ts" />
-(function (Lib) {
-    if (window["Promise"] === undefined) {
-        class ResultHolder {
-            constructor(value) {
-                this.value = value;
+/*
+namespace Lib{
+    if((window as any)["Promise"] === undefined){
+        
+        type Callback<T, R> = (result: T)=> R;
+        
+        class ResultHolder<T>{
+            public constructor(public readonly value: T){
             }
         }
-        class MyPromise {
-            static apply_then(value, resolve, reject) {
-                if (value instanceof Promise) {
+        
+        class MyPromise<T>{
+            readonly [Symbol.toStringTag]: "Promise";
+            
+            private result: ResultHolder<T> | undefined = undefined;
+            private reason: any | undefined = undefined;
+            private callbacks: [Callback<T, void>, Callback<any, void>][] | null = [];
+            
+            private static apply_then<T>(value: T | Promise<T>, resolve: Callback<T, void>, reject: Callback<any, void>): void{
+                if(value instanceof Promise){
                     value.then(resolve, reject);
-                }
-                else {
+                }else{
                     resolve(value);
                 }
             }
-            constructor(executor) {
-                this.result = undefined;
-                this.reason = undefined;
-                this.callbacks = [];
-                const setResolveValue = (value) => {
-                    if (this.callbacks) {
+            
+            public constructor(executor: (resolve: (value?: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void){
+                const setResolveValue = (value: T)=> {
+                    if(this.callbacks){
                         this.result = new ResultHolder(value);
-                        for (const callback of this.callbacks) {
+                        for(const callback of this.callbacks){
                             callback[0](value);
                         }
                         this.callbacks = null;
                     }
                 };
-                const setRejectValue = (value) => {
-                    if (this.callbacks) {
+                const setRejectValue = (value: any)=> {
+                    if(this.callbacks){
                         this.reason = value;
-                        for (const callback of this.callbacks) {
+                        for(const callback of this.callbacks){
                             callback[1](value);
                         }
                         this.callbacks = null;
                     }
                 };
-                try {
-                    executor((value) => MyPromise.apply_then(value, setResolveValue, setRejectValue), setRejectValue); // value could be undefined
-                }
-                catch (error) {
+                try{
+                    executor((value)=> MyPromise.apply_then(value as any, setResolveValue, setRejectValue), setRejectValue); // value could be undefined
+                }catch(error){
                     setRejectValue(error);
                 }
+            
             }
-            add_callbacks(resolve, reject) {
-                if (this.callbacks) {
+            private add_callbacks(resolve: Callback<T, void>, reject: Callback<any, void>){
+                if(this.callbacks){
                     this.callbacks.push([resolve, reject]);
-                }
-                else {
-                    if (this.result) {
+                }else{
+                    if(this.result){
                         resolve(this.result.value);
-                    }
-                    else {
+                    }else{
                         reject(this.reason);
                     }
                 }
             }
-            then(onfulfilled, onrejected) {
-                if (this.callbacks) {
-                    const _onfulfilled = onfulfilled || ((value) => value); // T == TResult1
-                    const _onrejected = onrejected || ((value) => value);
+            
+            public then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>{
+                if(this.callbacks){
+                    const _onfulfilled = onfulfilled || ((value)=> value as any);   // T == TResult1
+                    const _onrejected = onrejected || ((value)=> value);
                     const prev = this;
-                    return new MyPromise((resolve, reject) => {
-                        prev.add_callbacks(value => {
-                            try {
-                                MyPromise.apply_then(_onfulfilled(value), resolve, reject);
-                            }
-                            catch (error) {
-                                reject(error);
-                            }
-                        }, value => {
-                            try {
-                                MyPromise.apply_then(_onrejected(value), resolve, reject);
-                            }
-                            catch (error) {
-                                reject(error);
-                            }
-                        });
-                    });
-                }
-                else {
-                    try {
-                        if (this.result) {
-                            if (onfulfilled) {
-                                const result = onfulfilled(this.result.value);
-                                if (result instanceof Promise) {
-                                    return result;
+                    return new MyPromise((resolve: (value?: TResult1 | PromiseLike<TResult1>)=> void, reject: (value?: any)=> void)=> {
+                        prev.add_callbacks(
+                            value=> {
+                                try{
+                                    MyPromise.apply_then(_onfulfilled(value), resolve, reject);
+                                }catch(error){
+                                    reject(error);
                                 }
-                                else {
+                            },
+                            value=> {
+                                try{
+                                    MyPromise.apply_then(_onrejected(value), resolve, reject)
+                                }catch(error){
+                                    reject(error);
+                                }
+                            }
+                        );
+                    });
+                }else{
+                    try{
+                        if(this.result){
+                            if(onfulfilled){
+                                const result = onfulfilled(this.result.value);
+                                if(result instanceof Promise){
+                                    return result;
+                                }else{
                                     return Promise.resolve(result);
                                 }
+                            }else{
+                                return Promise.resolve(this.result.value as any); // T == TResult1
                             }
-                            else {
-                                return Promise.resolve(this.result.value); // T == TResult1
-                            }
-                        }
-                        else {
-                            if (onrejected) {
+                        }else{
+                            if(onrejected){
                                 const result = onrejected(this.reason);
-                                if (result instanceof Promise) {
+                                if(result instanceof Promise){
                                     return result;
-                                }
-                                else {
+                                }else{
                                     return Promise.reject(result);
                                 }
-                            }
-                            else {
+                            }else{
                                 return Promise.reject(this.reason);
                             }
                         }
-                    }
-                    catch (error) {
+                    }catch(error){
                         return Promise.reject(error);
                     }
                 }
             }
-            catch(onrejected) {
+            
+            public catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>{
                 return this.then(undefined, onrejected);
             }
-            static all(promises) {
+            
+            public static all<T = any>(promises: Promise<T>[]): Promise<T[]>{
                 let pending = true;
                 let count = promises.length;
-                let next_resolve = undefined;
-                let next_reject = undefined;
+                let next_resolve: ((results: T[])=> void) | undefined = undefined;
+                let next_reject: Callback<any, void> | undefined = undefined;
                 let rejected = false;
-                let results = [];
-                let reason = undefined;
-                function make_resolve(index) {
-                    return (value) => {
-                        if (pending) {
+                let results: T[] = [];
+                let reason: any = undefined;
+                function make_resolve(index: number){
+                    return (value: T)=> {
+                        if(pending){
                             results[index] = value;
-                            count--;
-                            if (count == 0) {
-                                if (next_resolve) {
+                            count --;
+                            if(count == 0){
+                                if(next_resolve){
                                     next_resolve(results);
                                 }
                                 pending = false;
@@ -2425,51 +2433,239 @@ var Lib;
                         }
                     };
                 }
-                const reject = (value) => {
-                    if (pending) {
-                        if (next_reject) {
+                const reject = (value: any)=> {
+                    if(pending){
+                        if(next_reject){
                             next_reject(value);
-                        }
-                        else {
+                        }else{
                             rejected = true;
                             reason = value;
                         }
                         pending = false;
                     }
                 };
-                for (const [i, promise] of Lib.enumerate(promises)) {
+                for(const [i, promise] of enumerate(promises)){
                     promise.then(make_resolve(i), reject);
                 }
-                return new Promise((resolve, reject) => {
-                    if (pending) {
+                return new Promise((resolve, reject)=> {
+                    if(pending){
                         next_resolve = resolve;
                         next_reject = reject;
-                    }
-                    else {
-                        if (rejected) {
+                    }else{
+                        if(rejected){
                             reject(reason);
-                        }
-                        else {
+                        }else{
                             resolve(results);
                         }
                     }
                 });
             }
-            static resolve(value) {
-                return new Promise((resolve, _) => {
+            public static resolve<T>(value : T): Promise<T>{
+                return new Promise((resolve, _)=> {
                     resolve(value);
                 });
             }
-            static reject(value) {
-                return new Promise((_, reject) => {
+            public static reject<T>(value : T): Promise<T>{
+                return new Promise((_, reject)=> {
                     reject(value);
                 });
             }
         }
-        Symbol.toStringTag;
-        window["Promise"] = MyPromise;
+        (window as any)["Promise"] = MyPromise;
     }
-})(Lib || (Lib = {}));
+}
+*/
+var Lib;
+/// <reference path="./mylib.ts" />
+/// <reference path="./mylib.dom.ts" />
+/// <reference path="./mylib.ajax.ts" />
+/// <reference path="./mylib.xml.ts" />
+/*
+namespace Lib{
+    if((window as any)["Promise"] === undefined){
+        
+        type Callback<T, R> = (result: T)=> R;
+        
+        class ResultHolder<T>{
+            public constructor(public readonly value: T){
+            }
+        }
+        
+        class MyPromise<T>{
+            readonly [Symbol.toStringTag]: "Promise";
+            
+            private result: ResultHolder<T> | undefined = undefined;
+            private reason: any | undefined = undefined;
+            private callbacks: [Callback<T, void>, Callback<any, void>][] | null = [];
+            
+            private static apply_then<T>(value: T | Promise<T>, resolve: Callback<T, void>, reject: Callback<any, void>): void{
+                if(value instanceof Promise){
+                    value.then(resolve, reject);
+                }else{
+                    resolve(value);
+                }
+            }
+            
+            public constructor(executor: (resolve: (value?: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void){
+                const setResolveValue = (value: T)=> {
+                    if(this.callbacks){
+                        this.result = new ResultHolder(value);
+                        for(const callback of this.callbacks){
+                            callback[0](value);
+                        }
+                        this.callbacks = null;
+                    }
+                };
+                const setRejectValue = (value: any)=> {
+                    if(this.callbacks){
+                        this.reason = value;
+                        for(const callback of this.callbacks){
+                            callback[1](value);
+                        }
+                        this.callbacks = null;
+                    }
+                };
+                try{
+                    executor((value)=> MyPromise.apply_then(value as any, setResolveValue, setRejectValue), setRejectValue); // value could be undefined
+                }catch(error){
+                    setRejectValue(error);
+                }
+            
+            }
+            private add_callbacks(resolve: Callback<T, void>, reject: Callback<any, void>){
+                if(this.callbacks){
+                    this.callbacks.push([resolve, reject]);
+                }else{
+                    if(this.result){
+                        resolve(this.result.value);
+                    }else{
+                        reject(this.reason);
+                    }
+                }
+            }
+            
+            public then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>{
+                if(this.callbacks){
+                    const _onfulfilled = onfulfilled || ((value)=> value as any);   // T == TResult1
+                    const _onrejected = onrejected || ((value)=> value);
+                    const prev = this;
+                    return new MyPromise((resolve: (value?: TResult1 | PromiseLike<TResult1>)=> void, reject: (value?: any)=> void)=> {
+                        prev.add_callbacks(
+                            value=> {
+                                try{
+                                    MyPromise.apply_then(_onfulfilled(value), resolve, reject);
+                                }catch(error){
+                                    reject(error);
+                                }
+                            },
+                            value=> {
+                                try{
+                                    MyPromise.apply_then(_onrejected(value), resolve, reject)
+                                }catch(error){
+                                    reject(error);
+                                }
+                            }
+                        );
+                    });
+                }else{
+                    try{
+                        if(this.result){
+                            if(onfulfilled){
+                                const result = onfulfilled(this.result.value);
+                                if(result instanceof Promise){
+                                    return result;
+                                }else{
+                                    return Promise.resolve(result);
+                                }
+                            }else{
+                                return Promise.resolve(this.result.value as any); // T == TResult1
+                            }
+                        }else{
+                            if(onrejected){
+                                const result = onrejected(this.reason);
+                                if(result instanceof Promise){
+                                    return result;
+                                }else{
+                                    return Promise.reject(result);
+                                }
+                            }else{
+                                return Promise.reject(this.reason);
+                            }
+                        }
+                    }catch(error){
+                        return Promise.reject(error);
+                    }
+                }
+            }
+            
+            public catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>{
+                return this.then(undefined, onrejected);
+            }
+            
+            public static all<T = any>(promises: Promise<T>[]): Promise<T[]>{
+                let pending = true;
+                let count = promises.length;
+                let next_resolve: ((results: T[])=> void) | undefined = undefined;
+                let next_reject: Callback<any, void> | undefined = undefined;
+                let rejected = false;
+                let results: T[] = [];
+                let reason: any = undefined;
+                function make_resolve(index: number){
+                    return (value: T)=> {
+                        if(pending){
+                            results[index] = value;
+                            count --;
+                            if(count == 0){
+                                if(next_resolve){
+                                    next_resolve(results);
+                                }
+                                pending = false;
+                            }
+                        }
+                    };
+                }
+                const reject = (value: any)=> {
+                    if(pending){
+                        if(next_reject){
+                            next_reject(value);
+                        }else{
+                            rejected = true;
+                            reason = value;
+                        }
+                        pending = false;
+                    }
+                };
+                for(const [i, promise] of enumerate(promises)){
+                    promise.then(make_resolve(i), reject);
+                }
+                return new Promise((resolve, reject)=> {
+                    if(pending){
+                        next_resolve = resolve;
+                        next_reject = reject;
+                    }else{
+                        if(rejected){
+                            reject(reason);
+                        }else{
+                            resolve(results);
+                        }
+                    }
+                });
+            }
+            public static resolve<T>(value : T): Promise<T>{
+                return new Promise((resolve, _)=> {
+                    resolve(value);
+                });
+            }
+            public static reject<T>(value : T): Promise<T>{
+                return new Promise((_, reject)=> {
+                    reject(value);
+                });
+            }
+        }
+        (window as any)["Promise"] = MyPromise;
+    }
+}
+*/
 (function (Lib) {
     function waitForOneByOne(promises, resolve, reject) {
         function call_then(prev, next) {

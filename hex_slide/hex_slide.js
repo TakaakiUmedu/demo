@@ -377,6 +377,26 @@ var Lib;
         return table; // unsafe, but have be filled in the previous loop
     }
     Lib.combineTables = combineTables;
+    function hasClass(className, value) {
+        return className !== null && className !== undefined && (" " + className + " ").indexOf(" " + value + " ") >= 0;
+    }
+    Lib.hasClass = hasClass;
+    function removeClass(className, value) {
+        if (className === null || className === undefined || className === "") {
+            return null;
+        }
+        else {
+            let classNames = className.split(" ");
+            let newClassNames = [];
+            for (const name of classNames) {
+                if (name.length > 0 && name != value) {
+                    newClassNames.push(name);
+                }
+            }
+            return newClassNames.join(" ");
+        }
+    }
+    Lib.removeClass = removeClass;
     setUserAgent();
 })(Lib || (Lib = {}));
 /// <reference path="./mylib.ts" />

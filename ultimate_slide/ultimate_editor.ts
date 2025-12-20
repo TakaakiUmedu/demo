@@ -423,13 +423,12 @@ namespace UltimateSlide{
 				}
 			});
 			Dom.addEventListener(document.body, "pointermove", this.mouseMove);
+//			Dom.addEventListener(document.body, "pointercancel", (event)=> { Lib.debugOutput("キャンセル", event.type); });
 			this.svg.addEventListener("pointerdown", this.mouseDown);
-			this.svg.addEventListener("pointerup", (event)=> {
+			Dom.addEventListener(document.body, "pointerup", (event)=>{
 				event.preventDefault();
 				event.stopPropagation();
-				if((event.buttons & 1) === 0){
-					this.mouseUp(event, true);
-				}
+				this.mouseUp(event, true);
 			});
 			
 			Dom.addEventListener(this.elems.open_new_tile, "click", ()=> {
@@ -1184,20 +1183,21 @@ namespace UltimateSlide{
 			return newTiles;
 		}
 
-
-
-		private readonly mouseMove = (event: MouseEvent)=>{
-			event.preventDefault();
-			event.stopPropagation();
-			
-			if((event.buttons & 1) === 0){
-				this.mouseUp(event, true);
-			}
-			const rect = this.svg.getBoundingClientRect();
-			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
+		private readonly mouseMove = (event: PointerEvent)=>{
 			for(const tile of this.tiles){
 				this.setPointed(tile, false);
 			}
+			
+			// マウスカーソルがウィンドウ外に行って戻ってきたときにクリックされ続けていなかった場合
+			if(event.pointerType === "mouse" && (event.buttons & 1) === 0){
+				this.mouseUp(event, false);
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			
+			const rect = this.svg.getBoundingClientRect();
+			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
 			if(this.mode instanceof ModeAdding){
 				if(pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height){
 					Dom.remove(this.mode.div);
@@ -1361,9 +1361,12 @@ namespace UltimateSlide{
 			}
 		};
 		
-		private readonly mouseDown = (event: MouseEvent) =>{
+		private readonly mouseDown = (event: PointerEvent) =>{
 			event.preventDefault();
 			event.stopPropagation();
+			if(event.pointerType !== "mouse"){
+				this.mouseMove(event);
+			}
 			const rect = this.svg.getBoundingClientRect();
 			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
 			if(this.mode === null && event.buttons === 1){
@@ -1402,6 +1405,8 @@ namespace UltimateSlide{
 		};
 		
 		private readonly mouseUp = (event: MouseEvent, up: boolean)=>{
+			event.preventDefault();
+			event.stopPropagation();
 			if(this.mode instanceof ModeAdding){
 				Dom.remove(this.mode.div);
 				this.mode = null;
@@ -1542,13 +1547,18 @@ namespace UltimateSlide{
 					div.addEventListener("pointerover", (event)=>{
 						SVG.setAttribute(svg, "class", "cursor");
 						event.preventDefault();
+						event.stopPropagation();
 					});
 					div.addEventListener("pointerout", (event)=>{
 						SVG.setAttribute(svg, "class", "");
 						event.preventDefault();
+						event.stopPropagation();
 					});
 					svg.addEventListener("pointerdown", (event)=>{
+						event.preventDefault();
+						event.stopPropagation();
 						if(this.mode === null && this.mode === null){
+							document.body.setPointerCapture(event.pointerId);
 							const pos = Vector.construct(event.offsetX, event.offsetY);
 							const path = SVG.polygon(pointsString, "", "");
 							SVG.setAttribute(path, "transform", `translate(${newShape.center.x + TileMargin} ${newShape.center.y + TileMargin})`);
