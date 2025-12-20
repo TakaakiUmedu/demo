@@ -1189,7 +1189,7 @@ namespace UltimateSlide{
 			}
 			
 			// マウスカーソルがウィンドウ外に行って戻ってきたときにクリックされ続けていなかった場合
-			if(event.pointerType === "mouse" && (event.buttons & 1) === 0){
+			if(this.mode !== null && event.pointerType === "mouse" && (event.buttons & 1) === 0){
 				this.mouseUp(event, false);
 				return;
 			}

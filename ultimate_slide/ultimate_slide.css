@@ -363,16 +363,13 @@ div#game_top{
 	}
 }
 
-body.editor{
+body.editor, html:has(body.editor){
 	touch-action: none;
+	overflow: hidden;
 }
 
 html, body{
 	overscroll-behavior: none;
-}
-
-html:has(body.editor){
-	touch-action: none;
 }
 
 body{
