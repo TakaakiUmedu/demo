@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="ultimate_slide.css"></link>
+<script src="ultimate_editor.js"></script>
+<title>タイル配置ツール</title>
+</head>
+<body>
+
+<div id="editor">
+	<div class="menu">
+		<span class="menu_group"><a class="menu_index" href="index.html">？</a></span>
+		<span class="menu_group">
+			<span class="menu_head">ファイル</span>
+			保存ファイル名: <input type="text" id="file_name" value="untitled.svg"></input> <input type="button" id="save" value="保存(ダウンロード)"></input>
+			<input type="button" id="load_button" value="読み込み"></input>
+		</span>
+		<span class="menu_group"><span class="menu_head">パーツ</span> <input type="button" id="open_new_tile" value="パーツ作成"></input></span>
+		<span class="menu_group"><span class="menu_head">反転</span><label><input type="checkbox" id="use_mirroring"></input>使う</label></span>
+		<span class="menu_group"><span class="menu_head">拡大縮小</span>
+			<label><input type="radio" name="use_scaling" id="use_scalling_off" checked="checked"></input>使わない</label>
+			<label><input type="radio" name="use_scaling" id="use_scalling"></input>縦横比固定</label>
+			<label><input type="radio" name="use_scaling" id="use_scalling_xy"></input>使う</label>
+		</span>
+		<span class="menu_group">
+			<span class="menu_head">編集</span>
+			<input type="button" id="button_clone" value="選択パーツを複製"></input>
+			<input type="button" id="button_delete" value="選択パーツを削除"></input>
+		</span>
+		<span class="menu_group"><span class="menu_head">タイルのテキスト</span> 
+			<input type="text" id="tile_text" disabled="disabled"></input>&nbsp;&nbsp;&nbsp;
+			テキストの位置: ( <input type="number" id="tile_text_x" value="0"></input>, <input type="number" id="tile_text_y" value="0"></input> )
+			&nbsp;&nbsp;&nbsp;
+			<input type="button" id="set_tile_numbers" value="番号を自動で振る"></input>
+			<input type="button" id="delete_tile_texts" value="全部消す"></input></span>
+		</span>
+	</div>
+	<div id="editor_main">
+		<div id="editor_sub">
+			<div id="editor_parts_title"><span>パーツ</span></div>
+			<div id="editor_parts_holder">
+				<div id="editor_parts">
+				</div>
+			</div>
+		</div>
+		<div id="editor_editor_frame">
+			<div id="editor_editor"></div>
+		</div>
+	</div>
+</div>
+
+<div id="editor_new_tile">
+	<div>
+		<textarea id="editor_new_tile_textarea" rows="20" cols="40"></textarea><br/>
+		<input type="button" id="editor_new_tile_make" value="作成"></input>
+		<input type="button" id="editor_new_tile_close" value="キャンセル"></input>
+	</div>
+</div>
+
+<div id="error_panel"></div>
+
+</body>
+</html>

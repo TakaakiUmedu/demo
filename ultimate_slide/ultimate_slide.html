@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="ultimate_slide.css"></link>
+<script src="ultimate_slide.js"></script>
+<title>究極スライドパズル</title>
+</head>
+<body>
+
+<div id="game_top" class="hide_make_menu hide_menu_replay">
+<div class="menu">
+
+<span class="menu_group">
+<a class="menu_index" href="index.html">？</a>
+</span>
+
+<span class="menu_group">
+	<span class="menu_head">形状</span>
+	<select id="shape">
+		<option value="triangle">正3角形</option>
+		<option value="square" selected="selected">正4角形</option>
+		<option value="pentagon">5角形</option>
+		<option value="hexagon">正6角形</option>
+		<option value="manji_tsunagi">紗綾形・卍繋ぎ</option>
+		<option value="manji_tsunagi_skewed">紗綾形・卍繋ぎ(斜め)</option>
+		<option value="spectre">Spectre(アインシュタインタイル)</option>
+		<option value="japan">日本地図</option>
+		<option value="svg">SVGファイルを読み込み</option>
+	</select>
+</span>
+<span class="menu_group menu_size">
+	<span class="menu_head">大きさ</span>
+	<span class="menu_width_height">
+		<select id="width">
+			<option value="1">1</option>
+			<option value="2">2</option>
+			<option value="3">3</option>
+			<option value="4" selected="selected">4</option>
+			<option value="5">5</option>
+			<option value="6">6</option>
+		</select>
+	×
+	</span>
+	<select id="height">
+		<option value="1">1</option>
+		<option value="2">2</option>
+		<option value="3">3</option>
+		<option value="4" selected="selected">4</option>
+		<option value="5">5</option>
+		<option value="6">6</option>
+	</select>
+</span>
+<span class="menu_group menu_japan_area">
+	<span class="menu_head">地方</span>
+	<select id="japan_area">
+		<option value="full">全国版</option>
+		<option value="hokkaido">北海道</option>
+		<option value="honshu">本州</option>
+		<option value="shikoku">四国</option>
+		<option value="kyushu">九州</option>
+		<option value="okinawa">沖縄</option>
+		<option value="tohoku">東北地方</option>
+		<option value="kanto">関東地方</option>
+		<option value="chubu">中部地方</option>
+		<option value="kinki">近畿地方</option>
+		<option value="chugoku">中国地方</option>
+	</select>
+</span>
+<span class="menu_group game_menu" id="menu_double_tiles">
+	<span class="menu_head">重複</span>
+	<label><input type="checkbox" id="double"></input>「<span id="span14">14</span>」のタイルをもう1つ置く</label>
+</span>
+<span class="menu_group game_menu">
+	<span class="menu_head">配置</span>
+	<label><input type="checkbox" id="shuffle" checked="checked"></input>シャッフルする</label>
+</span>
+<span class="menu_group game_menu">
+	<span class="menu_head">配置の制限</span>
+	<label><input type="radio" name="solvable" id="solvable" value="solvable" checked="checked"></input>解ける</label>
+	<label class="menu_random_extra"><input type="radio" name="solvable" id="unsolvable" value="unsolvable"></input>解けない</label>
+	<label><input type="radio" name="solvable" id="random" value="random"></input>ランダム</label>
+	<label class="menu_random_extra"><input type="radio" name="solvable" id="anarchy" value="anarchy"></input>アナーキー</label>
+</span>
+<span class="menu_group">
+	<span class="menu_head" id="game_toggle_menu"><span class="button_closed">…</span><span class="button_opened">―</span></span>
+</span>
+<span class="menu_group">
+	<span class="menu_load_another"><span class="menu_head">ファイル</span>
+	現在のSVGファイル: <input type="text" readonly="readonly" id="svg_filename"></input><input type="button" value="別のファイルを読み込み" id="load_another"></input></span>
+	<input type="button" value="再配置" id="reset"></input>
+</span>
+
+<span class="menu_group menu_group_play">
+	<span class="menu_head">表示</span>
+	<label><input type="radio" name="vacant" id="vacant" checked="checked"></input>通常</label>
+	<label><input type="radio" name="vacant" id="show16"></input>「<span id="span16_1">16</span>」のタイルも</label>
+	<label><input type="radio" name="vacant" id="only16"></input>「<span id="span16_2">16</span>」のタイルのみ</label>
+	<label><input type="radio" name="vacant" id="noshow"></input>無し</label>
+	&nbsp;&nbsp;&nbsp;
+	<label><input type="checkbox" id="show_connections"></input>繋がり</label>
+</span>
+<span class="menu_group menu_group_play"><span class="menu_head">移動モード</span>
+	<label><input type="radio" name="slide" id="slide" checked="checked"></input>スライド</label>
+	<span class="special_move_mode"><label><input type="radio" name="slide" id="rotate"></input>回転</label></span>
+	<label><input type="radio" name="slide" id="flip"></input>裏返し</label>
+	<label><input type="radio" name="slide" id="swap"></input>入れ替え</label>
+</span>
+<span class="menu_group menu_group_play special_move_mode">
+	<span class="menu_head">移動</span>
+	<label><input type="radio" name="move" id="group" checked="checked"></input>一斉に動かす</label>
+	<label><input type="radio" name="move" id="single"></input>1個ずつ動かす</label>
+	<label><input type="radio" name="move" id="torus"></input>トーラス移動</label>
+</span>
+<span class="menu_group menu_group_play">
+	<span class="menu_head">速度</span>
+	<select id="speed">
+		<option value="0.25">1/4倍速</option>
+		<option value="0.5">1/2倍速</option>
+		<option value="1" selected="selected">1倍速</option>
+		<option value="2">2倍速</option>
+		<option value="3">3倍速</option>
+	</select>
+</span>
+
+<span class="menu_group menu_group_info">
+	<span class="menu_head">プレイ履歴</span>
+	<span class="menu_group_replay">&nbsp;
+		<input type="button" id="replay_first" value="|◁"></input>
+		<input type="button" id="replay_prev" value="◁"></input>
+		&nbsp;[<span id="replay_index">0</span> / <span id="replay_length1">0</span>]&nbsp;
+		<input type="button" id="replay_next" value="▷"></input>
+		<input type="button" id="replay_last" value="▷|"></input>
+		<input type="button" id="replay_playback" value="◀"></input>
+		<input type="button" id="replay_stop" value="■"></input>
+		<input type="button" id="replay_play" value="▶"></input>
+		<input type="button" id="replay_reset" value="消去"></input>
+		<input type="button" id="replay_load" value="読み込み"></input>
+		&nbsp;&nbsp;保存ファイル名: <input type="text" id="replay_filename" value="replay.json"></input>
+		<input type="button" id="replay_save" value="保存(ダウンロード)"></input>
+	</span>
+	<span class="menu_head" id="game_toggle_replay"><span class="button_closed">…</span><span class="button_opened">―</span></span>
+</span>
+
+<span id="game_info_frame_menu">
+	<span id="game_info">
+		<span class="menu_group menu_group_info"><span class="menu_head">転倒数</span><span id="tts">算出中</span></span>
+		<span class="menu_group menu_group_info"><span class="menu_head">手数</span><span id="replay_length2">算出中</span></span>
+		<span class="menu_group_special">
+			<span class="menu_group menu_group_info"><span class="menu_head">空きマス</span><span id="xandy"><span id="y">0</span>行<span id="x">0</span>列目</span></span>
+			<span class="menu_group menu_group_info"><span class="menu_head">行 + 列</span><span id="xy">0</span></span>
+			<span class="menu_group menu_group_info"><span class="menu_head" id="game_toggle_table"><span class="button_closed">…</span><span class="button_opened">―</span></span>
+		</span>
+	</span>
+</span>
+</div>
+
+
+<div id="game_main">
+<div id="canvas_div">
+<canvas id="canvas"></canvas>
+</div>
+
+<div id="table_div" class="special_move_mode">
+	<div id="game_info_frame_table"></div>
+	<table id="table"></table>
+</div>
+
+<div id="error_panel"></div>
+
+</body>
+</html>
