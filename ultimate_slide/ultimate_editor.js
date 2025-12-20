@@ -979,6 +979,11 @@ var Lib;
         Dom.findFirstTag = findFirstTag;
         function addEventListener(element, event, listener, options) {
             let useCapture;
+            /*			const listenerOrg = listener;
+                        listener = (e)=> {
+                            Lib.debugOutput(event, e.target);
+                            listenerOrg(e);
+                        };*/
             if (typeof (options) === "boolean" || options === undefined) {
                 useCapture = options;
             }
@@ -3210,7 +3215,7 @@ var UltimateSlide;
             this.elems = UltimateSlide.Dom.
                 collect(HTMLInputElement, "save", "file_name", "load_button", "open_new_tile", "editor_new_tile_make", "editor_new_tile_close", "use_mirroring", "use_scalling_off", "use_scalling", "use_scalling_xy", "button_clone", "button_delete", "tile_text", "tile_text_x", "tile_text_y", "set_tile_numbers", "delete_tile_texts").
                 collect(HTMLTextAreaElement, "editor_new_tile_textarea").
-                collect(HTMLElement, "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
+                collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
             this.svg = UltimateSlide.SVG.elem("svg");
             this.tilePane1 = UltimateSlide.SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane1" });
             this.tilePane2 = UltimateSlide.SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane2" });
@@ -3511,12 +3516,12 @@ var UltimateSlide;
                 event.stopPropagation();
                 const rect = this.svg.getBoundingClientRect();
                 const pos = UltimateSlide.Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
+                const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
                 if (this.mode instanceof ModeAdding) {
-                    if (pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height) {
+                    if (onSVG) {
                         UltimateSlide.Dom.remove(this.mode.div);
                         this.mode.svg.removeChild(this.mode.path);
                         const tile = Tile.fromShape(this.mode.shape, this.mode.path, UltimateSlide.Vector.add(UltimateSlide.Vector.sub(pos, this.mode.offset), UltimateSlide.Vector.add(this.mode.shape.size, UltimateSlide.Vector.sub(UltimateSlide.Vector.construct(TileMargin * 2, TileMargin * 2), UltimateSlide.Vector.div(this.mode.shape.size, 2)))));
-                        //			return new Tile(shape, "", Matrix.translate(Vector.sub(pos, Vector.div(shape.size, 2))), polygon, border, edges, false);
                         this.addTile(tile);
                         this.resetSelected();
                         this.setSelected(tile, true);
@@ -3527,145 +3532,148 @@ var UltimateSlide;
                             newMode.addTarget(tile);
                             this.mode = newMode;
                         }
+                        UltimateSlide.Dom.removeClass(this.elems.editor, "editor_adding");
                     }
                     else {
                         this.mode.div.style.left = `${event.pageX - this.mode.offset.x}px`;
                         this.mode.div.style.top = `${event.pageY - this.mode.offset.y}px`;
                     }
                 }
-                else if (this.mode instanceof ModeHolding) {
-                    if (UltimateSlide.Vector.squaredDistance(pos, this.mode.startPos) >= MoveMargin * MoveMargin) {
-                        if (this.mode.target !== null && !this.mode.target.selected) {
-                            this.resetSelected();
-                            this.setSelected(this.mode.target, true);
-                            this.updateSelectedRect();
-                        }
-                        // always true
-                        if (this.selectedFrame !== null) {
-                            const newMode = new ModeMoving(this.mode.mode, this.selectedFrame, pos);
-                            if (this.isCtrlDown(event)) {
-                                for (const newTile of this.cloneSelectedTiles()) {
-                                    newMode.addTarget(newTile);
-                                }
+                else if (onSVG) {
+                    if (this.mode instanceof ModeHolding) {
+                        if (UltimateSlide.Vector.squaredDistance(pos, this.mode.startPos) >= MoveMargin * MoveMargin) {
+                            if (this.mode.target !== null && !this.mode.target.selected) {
+                                this.resetSelected();
+                                this.setSelected(this.mode.target, true);
+                                this.updateSelectedRect();
                             }
-                            else {
-                                for (const tile of this.tiles) {
-                                    if (tile.selected) {
-                                        newMode.addTarget(tile);
+                            // always true
+                            if (this.selectedFrame !== null) {
+                                const newMode = new ModeMoving(this.mode.mode, this.selectedFrame, pos);
+                                if (this.isCtrlDown(event)) {
+                                    for (const newTile of this.cloneSelectedTiles()) {
+                                        newMode.addTarget(newTile);
+                                    }
+                                }
+                                else {
+                                    for (const tile of this.tiles) {
+                                        if (tile.selected) {
+                                            newMode.addTarget(tile);
+                                        }
+                                    }
+                                }
+                                this.mode = newMode;
+                            }
+                        }
+                    }
+                    else if (this.mode instanceof ModeMoving) {
+                        UltimateSlide.SVG.setAttribute(this.moveCursor, "transform", `translate(${pos.x} ${pos.y})`);
+                        const half = UltimateSlide.Vector.div(this.mode.frame.size, 2);
+                        const scale = UltimateSlide.Vector.construct(1.0, 1.0);
+                        if (this.mode.mode === "editor_move") {
+                            this.mode.frame.center = UltimateSlide.Vector.sub(pos, UltimateSlide.Vector.rotate(this.mode.offset, this.mode.frame.angle));
+                        }
+                        else if (this.mode.mode === "editor_rotate") {
+                            const t1 = UltimateSlide.Vector.atan(this.mode.offset);
+                            const t2 = UltimateSlide.Vector.atan(UltimateSlide.Vector.sub(pos, this.mode.frame.center));
+                            this.mode.frame.angle = t2 - t1;
+                            UltimateSlide.SVG.setAttribute(this.moveCursorLayer2, "transform", `rotate(${180 * this.mode.frame.angle / Math.PI})`);
+                        }
+                        else {
+                            const grabPointCands = [
+                                UltimateSlide.Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), -half.y),
+                                UltimateSlide.Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), half.y),
+                                UltimateSlide.Vector.construct(-half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
+                                UltimateSlide.Vector.construct(half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
+                                UltimateSlide.Vector.construct(half.x, -half.y),
+                                UltimateSlide.Vector.construct(half.x, half.y),
+                                UltimateSlide.Vector.construct(-half.x, -half.y),
+                                UltimateSlide.Vector.construct(-half.x, half.y),
+                            ];
+                            let grabPoint = grabPointCands[0];
+                            {
+                                let m = null;
+                                for (const g of grabPointCands) {
+                                    const d = UltimateSlide.Vector.squaredDistance(this.mode.offset, g);
+                                    if (m == null || d < m) {
+                                        grabPoint = g;
+                                        m = d;
                                     }
                                 }
                             }
-                            this.mode = newMode;
-                        }
-                    }
-                }
-                else if (this.mode instanceof ModeMoving) {
-                    UltimateSlide.SVG.setAttribute(this.moveCursor, "transform", `translate(${pos.x} ${pos.y})`);
-                    const half = UltimateSlide.Vector.div(this.mode.frame.size, 2);
-                    const scale = UltimateSlide.Vector.construct(1.0, 1.0);
-                    if (this.mode.mode === "editor_move") {
-                        this.mode.frame.center = UltimateSlide.Vector.sub(pos, UltimateSlide.Vector.rotate(this.mode.offset, this.mode.frame.angle));
-                    }
-                    else if (this.mode.mode === "editor_rotate") {
-                        const t1 = UltimateSlide.Vector.atan(this.mode.offset);
-                        const t2 = UltimateSlide.Vector.atan(UltimateSlide.Vector.sub(pos, this.mode.frame.center));
-                        this.mode.frame.angle = t2 - t1;
-                        UltimateSlide.SVG.setAttribute(this.moveCursorLayer2, "transform", `rotate(${180 * this.mode.frame.angle / Math.PI})`);
-                    }
-                    else {
-                        const grabPointCands = [
-                            UltimateSlide.Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), -half.y),
-                            UltimateSlide.Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), half.y),
-                            UltimateSlide.Vector.construct(-half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
-                            UltimateSlide.Vector.construct(half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
-                            UltimateSlide.Vector.construct(half.x, -half.y),
-                            UltimateSlide.Vector.construct(half.x, half.y),
-                            UltimateSlide.Vector.construct(-half.x, -half.y),
-                            UltimateSlide.Vector.construct(-half.x, half.y),
-                        ];
-                        let grabPoint = grabPointCands[0];
-                        {
-                            let m = null;
-                            for (const g of grabPointCands) {
-                                const d = UltimateSlide.Vector.squaredDistance(this.mode.offset, g);
-                                if (m == null || d < m) {
-                                    grabPoint = g;
-                                    m = d;
+                            const mousePos = UltimateSlide.Vector.rotate(UltimateSlide.Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
+                            const targetOffset = UltimateSlide.Vector.sub(mousePos, UltimateSlide.Vector.sub(this.mode.offset, grabPoint));
+                            let sx = targetOffset.x / half.x;
+                            let sy = targetOffset.y / half.y;
+                            if (sx * this.mode.frame.size.x < ResizeMinSize) {
+                                sx = ResizeMinSize / this.mode.frame.size.x;
+                            }
+                            if (sy * this.mode.frame.size.y < ResizeMinSize) {
+                                sy = ResizeMinSize / this.mode.frame.size.y;
+                            }
+                            if (this.mode.mode === "editor_resize") {
+                                if (Math.abs(sx) > Math.abs(sy)) {
+                                    scale.x = scale.y = sx;
+                                }
+                                else {
+                                    scale.x = scale.y = sy;
                                 }
                             }
-                        }
-                        const mousePos = UltimateSlide.Vector.rotate(UltimateSlide.Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
-                        const targetOffset = UltimateSlide.Vector.sub(mousePos, UltimateSlide.Vector.sub(this.mode.offset, grabPoint));
-                        let sx = targetOffset.x / half.x;
-                        let sy = targetOffset.y / half.y;
-                        if (sx * this.mode.frame.size.x < ResizeMinSize) {
-                            sx = ResizeMinSize / this.mode.frame.size.x;
-                        }
-                        if (sy * this.mode.frame.size.y < ResizeMinSize) {
-                            sy = ResizeMinSize / this.mode.frame.size.y;
-                        }
-                        if (this.mode.mode === "editor_resize") {
-                            if (Math.abs(sx) > Math.abs(sy)) {
-                                scale.x = scale.y = sx;
+                            else if (this.mode.mode === "editor_resize_x") {
+                                scale.x = sx;
                             }
                             else {
-                                scale.x = scale.y = sy;
+                                scale.y = sy;
                             }
+                            const size = UltimateSlide.Vector.hadamard(this.mode.frame.size, scale);
+                            this.setSelectedFrameGeometry(size);
+                            this.mode.frame.size = size;
+                            this.mode.offset = UltimateSlide.Vector.rotate(UltimateSlide.Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
+                            this.mode.scale = UltimateSlide.Vector.hadamard(this.mode.scale, scale);
                         }
-                        else if (this.mode.mode === "editor_resize_x") {
-                            scale.x = sx;
+                        this.mode.updateMatrix();
+                        this.mode.updateTargets();
+                        // くっつける
+                        this.sepalateMergedLines();
+                        const merge = this.findLinesToMerge();
+                        if (merge !== null) {
+                            const [s0, e0, s1, e1] = merge;
+                            const v0 = UltimateSlide.Vector.sub(e0, s0);
+                            const v1 = UltimateSlide.Vector.sub(e1, s1);
+                            const r = UltimateSlide.Vector.length(v1) / UltimateSlide.Vector.length(v0);
+                            const a = UltimateSlide.Vector.atan(v1) - UltimateSlide.Vector.atan(v0);
+                            const m = UltimateSlide.Matrix.mulAll(UltimateSlide.Matrix.translate(s1), UltimateSlide.Matrix.rotate(a), UltimateSlide.Matrix.scale(UltimateSlide.Vector.construct(r, r)), UltimateSlide.Matrix.translate(UltimateSlide.Vector.neg(s0)));
+                            const center = UltimateSlide.Matrix.transform(m, this.mode.frame.center);
+                            const angle = this.mode.frame.angle + a;
+                            UltimateSlide.SVG.setAttribute(this.selectedRect, "transform", `translate(${center.x} ${center.y}) rotate(${180 * angle / Math.PI})`);
+                            const scale = UltimateSlide.Vector.mul(this.mode.scale, r);
+                            const size = UltimateSlide.Vector.mul(this.mode.frame.size, r);
+                            this.setSelectedFrameGeometry(size);
+                            this.mode.updateMatrix([center, angle, scale]);
+                            this.mode.updateTargets();
+                            this.mode.tmpTransform = { center, angle, size };
                         }
                         else {
-                            scale.y = sy;
+                            UltimateSlide.SVG.setAttribute(this.selectedRect, "transform", `translate(${this.mode.frame.center.x} ${this.mode.frame.center.y}) rotate(${180 * this.mode.frame.angle / Math.PI})`);
+                            this.mode.tmpTransform = null;
                         }
-                        const size = UltimateSlide.Vector.hadamard(this.mode.frame.size, scale);
-                        this.setSelectedFrameGeometry(size);
-                        this.mode.frame.size = size;
-                        this.mode.offset = UltimateSlide.Vector.rotate(UltimateSlide.Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
-                        this.mode.scale = UltimateSlide.Vector.hadamard(this.mode.scale, scale);
+                        this.updateLinesToMerge();
                     }
-                    this.mode.updateMatrix();
-                    this.mode.updateTargets();
-                    // くっつける
-                    this.sepalateMergedLines();
-                    const merge = this.findLinesToMerge();
-                    if (merge !== null) {
-                        const [s0, e0, s1, e1] = merge;
-                        const v0 = UltimateSlide.Vector.sub(e0, s0);
-                        const v1 = UltimateSlide.Vector.sub(e1, s1);
-                        const r = UltimateSlide.Vector.length(v1) / UltimateSlide.Vector.length(v0);
-                        const a = UltimateSlide.Vector.atan(v1) - UltimateSlide.Vector.atan(v0);
-                        const m = UltimateSlide.Matrix.mulAll(UltimateSlide.Matrix.translate(s1), UltimateSlide.Matrix.rotate(a), UltimateSlide.Matrix.scale(UltimateSlide.Vector.construct(r, r)), UltimateSlide.Matrix.translate(UltimateSlide.Vector.neg(s0)));
-                        const center = UltimateSlide.Matrix.transform(m, this.mode.frame.center);
-                        const angle = this.mode.frame.angle + a;
-                        UltimateSlide.SVG.setAttribute(this.selectedRect, "transform", `translate(${center.x} ${center.y}) rotate(${180 * angle / Math.PI})`);
-                        const scale = UltimateSlide.Vector.mul(this.mode.scale, r);
-                        const size = UltimateSlide.Vector.mul(this.mode.frame.size, r);
-                        this.setSelectedFrameGeometry(size);
-                        this.mode.updateMatrix([center, angle, scale]);
-                        this.mode.updateTargets();
-                        this.mode.tmpTransform = { center, angle, size };
+                    else if (this.mode instanceof ModeSelecting) {
+                        const [min, max] = UltimateSlide.getBoundingRect([pos, this.mode.startPos]);
+                        const size = UltimateSlide.Vector.sub(max, min);
+                        this.updateSelectingRect(min, size);
+                        for (const tile of this.tiles) {
+                            this.setPointed(tile, UltimateSlide.isInRect(tile.curPolygon, min, max));
+                        }
                     }
                     else {
-                        UltimateSlide.SVG.setAttribute(this.selectedRect, "transform", `translate(${this.mode.frame.center.x} ${this.mode.frame.center.y}) rotate(${180 * this.mode.frame.angle / Math.PI})`);
-                        this.mode.tmpTransform = null;
-                    }
-                    this.updateLinesToMerge();
-                }
-                else if (this.mode instanceof ModeSelecting) {
-                    const [min, max] = UltimateSlide.getBoundingRect([pos, this.mode.startPos]);
-                    const size = UltimateSlide.Vector.sub(max, min);
-                    this.updateSelectingRect(min, size);
-                    for (const tile of this.tiles) {
-                        this.setPointed(tile, UltimateSlide.isInRect(tile.curPolygon, min, max));
-                    }
-                }
-                else {
-                    for (let i = this.tiles.length - 1; i >= 0; i--) {
-                        const tile = this.tiles[i];
-                        if (UltimateSlide.isIn(tile.curPolygon, pos)) {
-                            this.setPointed(tile, true);
-                            break;
+                        for (let i = this.tiles.length - 1; i >= 0; i--) {
+                            const tile = this.tiles[i];
+                            if (UltimateSlide.isIn(tile.curPolygon, pos)) {
+                                this.setPointed(tile, true);
+                                break;
+                            }
                         }
                     }
                 }
@@ -3673,12 +3681,40 @@ var UltimateSlide;
             this.mouseDown = (event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                if (event.pointerType !== "mouse") {
-                    this.mouseMove(event);
-                }
                 const rect = this.svg.getBoundingClientRect();
                 const pos = UltimateSlide.Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
-                if (this.mode === null && event.buttons === 1) {
+                const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
+                if (!onSVG && this.mode === null && this.pointedNewShape !== null) {
+                    UltimateSlide.Dom.appendClass(this.elems.editor, "editor_adding");
+                    const { shape, pointsString } = this.pointedNewShape;
+                    this.elems.editor.setPointerCapture(event.pointerId);
+                    const pos = UltimateSlide.Vector.construct(event.offsetX, event.offsetY);
+                    const path = UltimateSlide.SVG.polygon(pointsString, "", "");
+                    UltimateSlide.SVG.setAttribute(path, "transform", `translate(${shape.center.x + TileMargin} ${shape.center.y + TileMargin})`);
+                    const curPolygon = [];
+                    for (const p of shape.polygon) {
+                        curPolygon.push(UltimateSlide.Vector.copy(p));
+                    }
+                    const div = UltimateSlide.Dom.elem("div", { id: "editor_adding", style: {
+                            position: "absolute",
+                            zIndex: "3",
+                            padding: "0",
+                            border: "0 solid transparent",
+                            margin: "0",
+                            width: shape.size.x.toString() + "px",
+                            height: shape.size.y.toString() + "px",
+                        } });
+                    const svg = UltimateSlide.SVG.elem("svg", { width: TileSize.x.toString(), height: TileSize.y.toString() });
+                    UltimateSlide.Dom.append(svg, path);
+                    UltimateSlide.Dom.append(div, svg);
+                    UltimateSlide.Dom.append(this.elems.editor, div);
+                    this.mode = new ModeAdding(shape, svg, path, div, pos);
+                    this.mouseMove(event);
+                }
+                else if (onSVG && this.mode === null && (event.pointerType !== "mouse" || event.buttons === 1)) {
+                    if (event.pointerType !== "mouse") {
+                        this.mouseMove(event);
+                    }
                     let mode = null;
                     const clicked = this.getEditorClass(event.srcElement);
                     let pointed = null;
@@ -3725,6 +3761,7 @@ var UltimateSlide;
                 if (this.mode instanceof ModeAdding) {
                     UltimateSlide.Dom.remove(this.mode.div);
                     this.mode = null;
+                    UltimateSlide.Dom.removeClass(this.elems.editor, "editor_adding");
                 }
                 else if (this.mode instanceof ModeMoving) {
                     if (this.mode.tmpTransform !== null) {
@@ -3779,6 +3816,7 @@ var UltimateSlide;
             this.shapes = [];
             this.tiles = [];
             this.loading = false;
+            this.pointedNewShape = null;
             UltimateSlide.Dom.addEventListener(this.elems.use_mirroring, "change", this.changeUsingFunctionsHandler);
             UltimateSlide.Dom.addEventListener(this.elems.use_scalling_off, "change", this.changeUsingFunctionsHandler);
             UltimateSlide.Dom.addEventListener(this.elems.use_scalling, "change", this.changeUsingFunctionsHandler);
@@ -3786,7 +3824,7 @@ var UltimateSlide;
             this.changeUsingFunctions();
             this.elems.button_delete.disabled = true;
             UltimateSlide.Dom.addEventListener(this.elems.button_delete, "click", this.removeSelected);
-            UltimateSlide.Dom.addEventListener(document.body, "keydown", (event) => {
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "keydown", (event) => {
                 if ((!(event.target instanceof HTMLInputElement) || (event.target.type !== "text" && event.target.type !== "number")) && !(event.target instanceof HTMLTextAreaElement)) {
                     if (event.key === "Delete" || event.key === "Backspace") {
                         event.preventDefault();
@@ -3820,12 +3858,12 @@ var UltimateSlide;
             UltimateSlide.Dom.append(this.infoPane, this.selectedRect);
             UltimateSlide.Dom.append(this.infoPane, this.moveCursor);
             UltimateSlide.Dom.append(this.elems.editor_editor, this.svg);
-            window.addEventListener("resize", this.setSVGSize);
+            UltimateSlide.Dom.addEventListener(window, "resize", this.setSVGSize);
             this.setSVGSize();
-            UltimateSlide.Dom.addEventListener(document.body, "dragover", (event) => {
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "dragover", (event) => {
                 event.preventDefault();
             });
-            UltimateSlide.Dom.addEventListener(document.body, "drop", (event) => {
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "drop", (event) => {
                 event.preventDefault();
             });
             UltimateSlide.Dom.addEventListener(this.elems.editor_parts, "dragover", (event) => {
@@ -3866,10 +3904,10 @@ var UltimateSlide;
                     }
                 }
             });
-            UltimateSlide.Dom.addEventListener(document.body, "pointermove", this.mouseMove);
-            //			Dom.addEventListener(document.body, "pointercancel", (event)=> { Lib.debugOutput("キャンセル", event.type); });
-            this.svg.addEventListener("pointerdown", this.mouseDown);
-            UltimateSlide.Dom.addEventListener(document.body, "pointerup", (event) => {
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "pointermove", this.mouseMove);
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "pointerdown", this.mouseDown);
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "pointercancel", (event) => { Lib.debugOutput("キャンセル", event.target); });
+            UltimateSlide.Dom.addEventListener(this.elems.editor, "pointerup", (event) => {
                 event.preventDefault();
                 event.stopPropagation();
                 this.mouseUp(event, true);
@@ -3894,7 +3932,7 @@ var UltimateSlide;
                 }
             });
             UltimateSlide.Dom.addEventListener(this.elems.delete_tile_texts, "click", this.deleteTileTexts);
-            this.selectedIconMirror.addEventListener("click", (event) => {
+            UltimateSlide.Dom.addEventListener(this.selectedIconMirror, "click", (event) => {
                 event.preventDefault();
                 event.stopPropagation();
                 if (this.selectedFrame !== null) {
@@ -4010,9 +4048,9 @@ var UltimateSlide;
         }
         addCursorEventListeners(elem) {
             UltimateSlide.SVG.appendClass(elem, "editor_tile");
-            elem.addEventListener("pointerover", this.cursorOn);
-            elem.addEventListener("pointermove", this.cursorMove);
-            elem.addEventListener("pointerout", this.cursorOut);
+            UltimateSlide.Dom.addEventListener(elem, "pointerover", this.cursorOn);
+            UltimateSlide.Dom.addEventListener(elem, "pointermove", this.cursorMove);
+            UltimateSlide.Dom.addEventListener(elem, "pointerout", this.cursorOut);
         }
         importParts(parts) {
             const polygons = [];
@@ -4431,45 +4469,17 @@ var UltimateSlide;
                     UltimateSlide.Dom.append(div, svg);
                     UltimateSlide.Dom.append(this.elems.editor_parts, div);
                     const pointsString = points.join(" ");
-                    div.addEventListener("pointerover", (event) => {
+                    UltimateSlide.Dom.addEventListener(svg, "pointerover", (event) => {
                         UltimateSlide.SVG.setAttribute(svg, "class", "cursor");
-                        event.preventDefault();
-                        event.stopPropagation();
+                        //						event.preventDefault();
+                        //						event.stopPropagation();
+                        this.pointedNewShape = { shape: newShape, pointsString };
                     });
-                    div.addEventListener("pointerout", (event) => {
+                    UltimateSlide.Dom.addEventListener(svg, "pointerout", (event) => {
                         UltimateSlide.SVG.setAttribute(svg, "class", "");
-                        event.preventDefault();
-                        event.stopPropagation();
-                    });
-                    svg.addEventListener("pointerdown", (event) => {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        if (this.mode === null && this.mode === null) {
-                            document.body.setPointerCapture(event.pointerId);
-                            const pos = UltimateSlide.Vector.construct(event.offsetX, event.offsetY);
-                            const path = UltimateSlide.SVG.polygon(pointsString, "", "");
-                            UltimateSlide.SVG.setAttribute(path, "transform", `translate(${newShape.center.x + TileMargin} ${newShape.center.y + TileMargin})`);
-                            const curPolygon = [];
-                            for (const p of newShape.polygon) {
-                                curPolygon.push(UltimateSlide.Vector.copy(p));
-                            }
-                            const div = UltimateSlide.Dom.elem("div", { id: "editor_adding", style: {
-                                    position: "absolute",
-                                    zIndex: "3",
-                                    padding: "0",
-                                    border: "0 solid transparent",
-                                    margin: "0",
-                                    width: newShape.size.x.toString() + "px",
-                                    height: newShape.size.y.toString() + "px",
-                                } });
-                            const svg = UltimateSlide.SVG.elem("svg", { width: TileSize.x.toString(), height: TileSize.y.toString() });
-                            UltimateSlide.Dom.append(svg, path);
-                            UltimateSlide.Dom.append(div, svg);
-                            UltimateSlide.Dom.append(document.body, div);
-                            this.mode = new ModeAdding(newShape, svg, path, div, pos);
-                            this.mouseMove(event);
-                        }
-                        event.preventDefault();
+                        //						event.preventDefault();
+                        //						event.stopPropagation();
+                        this.pointedNewShape = null;
                     });
                     this.shapes.push(newShape);
                     result.push({ shape: newShape, center: newShapeData.center, text: newShapeData.text, scale: UltimateSlide.Vector.construct(1 / r, 1 / r), rotation: 0 });

@@ -438,7 +438,6 @@ body{
 					justify-content: center;
 					align-items: center;
 
-
 					&.dragged{
 						border: 2px solid var(--color_cursor_back);
 						background-color: var(--color_cursor_front);
@@ -469,6 +468,17 @@ body{
 				}
 			}
 		}
+		&:not(.editor_adding){
+			div#editor_parts_holder{
+				touch-action: none;
+			}
+		}
+		&.editor_adding{
+			div#editor_parts_holder{
+				touch-action: none;
+			}
+		}
+		
 		div#editor_editor_frame{
 			box-sizing: border-box;
 			margin: 0 0.6em 0.6em 0;

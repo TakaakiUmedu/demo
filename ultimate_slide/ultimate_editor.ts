@@ -274,7 +274,7 @@ namespace UltimateSlide{
 		public readonly elems = Dom.
 			collect(HTMLInputElement, "save", "file_name", "load_button", "open_new_tile", "editor_new_tile_make", "editor_new_tile_close", "use_mirroring", "use_scalling_off", "use_scalling", "use_scalling_xy", "button_clone", "button_delete", "tile_text", "tile_text_x", "tile_text_y", "set_tile_numbers", "delete_tile_texts").
 			collect(HTMLTextAreaElement, "editor_new_tile_textarea").
-			collect(HTMLElement, "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
+			collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
 
 		private readonly svg = SVG.elem("svg");
 		private readonly tilePane1 = SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane1" });
@@ -336,7 +336,7 @@ namespace UltimateSlide{
 			
 			this.elems.button_delete.disabled = true;
 			Dom.addEventListener(this.elems.button_delete, "click", this.removeSelected);
-			Dom.addEventListener(document.body, "keydown", (event)=> {
+			Dom.addEventListener(this.elems.editor, "keydown", (event)=> {
 				if((!(event.target instanceof HTMLInputElement) || (event.target.type !== "text" && event.target.type !== "number")) && !(event.target instanceof HTMLTextAreaElement)){
 					if(event.key === "Delete" || event.key === "Backspace"){
 						event.preventDefault();
@@ -375,13 +375,13 @@ namespace UltimateSlide{
 			Dom.append(this.infoPane, this.moveCursor);
 
 			Dom.append(this.elems.editor_editor, this.svg);
-			window.addEventListener("resize", this.setSVGSize);
+			Dom.addEventListener(window, "resize", this.setSVGSize);
 			this.setSVGSize();
-
-			Dom.addEventListener(document.body, "dragover", (event)=> {
+			
+			Dom.addEventListener(this.elems.editor, "dragover", (event)=> {
 				event.preventDefault();
 			});
-			Dom.addEventListener(document.body, "drop", (event)=> {
+			Dom.addEventListener(this.elems.editor, "drop", (event)=> {
 				event.preventDefault();
 			});
 			Dom.addEventListener(this.elems.editor_parts, "dragover", (event)=> {
@@ -422,10 +422,10 @@ namespace UltimateSlide{
 					}
 				}
 			});
-			Dom.addEventListener(document.body, "pointermove", this.mouseMove);
-//			Dom.addEventListener(document.body, "pointercancel", (event)=> { Lib.debugOutput("キャンセル", event.type); });
-			this.svg.addEventListener("pointerdown", this.mouseDown);
-			Dom.addEventListener(document.body, "pointerup", (event)=>{
+			Dom.addEventListener(this.elems.editor, "pointermove", this.mouseMove);
+			Dom.addEventListener(this.elems.editor, "pointerdown", this.mouseDown);
+			Dom.addEventListener(this.elems.editor, "pointercancel", (event)=> { Lib.debugOutput("キャンセル", event.target); });
+			Dom.addEventListener(this.elems.editor, "pointerup", (event)=>{
 				event.preventDefault();
 				event.stopPropagation();
 				this.mouseUp(event, true);
@@ -456,7 +456,7 @@ namespace UltimateSlide{
 			
 			Dom.addEventListener(this.elems.delete_tile_texts, "click", this.deleteTileTexts);
 			
-			this.selectedIconMirror.addEventListener("click", (event)=> {
+			Dom.addEventListener(this.selectedIconMirror, "click", (event)=> {
 				event.preventDefault();
 				event.stopPropagation();
 				if(this.selectedFrame !== null){
@@ -792,9 +792,9 @@ namespace UltimateSlide{
 		
 		private addCursorEventListeners(elem: SVGElement){
 			SVG.appendClass(elem, "editor_tile");
-			elem.addEventListener("pointerover", this.cursorOn);
-			elem.addEventListener("pointermove", this.cursorMove);
-			elem.addEventListener("pointerout", this.cursorOut);
+			Dom.addEventListener(elem, "pointerover", this.cursorOn);
+			Dom.addEventListener(elem, "pointermove", this.cursorMove);
+			Dom.addEventListener(elem, "pointerout", this.cursorOut);
 		}
 		
 		private importParts(parts: string[]){
@@ -1198,16 +1198,13 @@ namespace UltimateSlide{
 			
 			const rect = this.svg.getBoundingClientRect();
 			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
+			const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
 			if(this.mode instanceof ModeAdding){
-				if(pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height){
+				if(onSVG){
 					Dom.remove(this.mode.div);
 					
 					this.mode.svg.removeChild(this.mode.path);
 					const tile = Tile.fromShape(this.mode.shape, this.mode.path, Vector.add(Vector.sub(pos, this.mode.offset), Vector.add(this.mode.shape.size, Vector.sub(Vector.construct(TileMargin * 2, TileMargin * 2), Vector.div(this.mode.shape.size, 2)))));
-
-//			return new Tile(shape, "", Matrix.translate(Vector.sub(pos, Vector.div(shape.size, 2))), polygon, border, edges, false);
-
-
 					this.addTile(tile);
 					this.resetSelected();
 					this.setSelected(tile, true);
@@ -1219,143 +1216,146 @@ namespace UltimateSlide{
 						newMode.addTarget(tile);
 						this.mode = newMode;
 					}
+					Dom.removeClass(this.elems.editor, "editor_adding");
 				}else{
 					this.mode.div.style.left = `${event.pageX - this.mode.offset.x}px`;
 					this.mode.div.style.top = `${event.pageY - this.mode.offset.y}px`;
 				}
-			}else if(this.mode instanceof ModeHolding){
-				if(Vector.squaredDistance(pos, this.mode.startPos) >= MoveMargin * MoveMargin){
-					if(this.mode.target !== null && !this.mode.target.selected){
-						this.resetSelected();
-						this.setSelected(this.mode.target, true);
-						this.updateSelectedRect();
-					}
-					
-					// always true
-					if(this.selectedFrame !== null){
-						const newMode = new ModeMoving(this.mode.mode, this.selectedFrame, pos);
-						if(this.isCtrlDown(event)){
-							for(const newTile of this.cloneSelectedTiles()){
-								newMode.addTarget(newTile);
+			}else if(onSVG){
+				if(this.mode instanceof ModeHolding){
+					if(Vector.squaredDistance(pos, this.mode.startPos) >= MoveMargin * MoveMargin){
+						if(this.mode.target !== null && !this.mode.target.selected){
+							this.resetSelected();
+							this.setSelected(this.mode.target, true);
+							this.updateSelectedRect();
+						}
+						
+						// always true
+						if(this.selectedFrame !== null){
+							const newMode = new ModeMoving(this.mode.mode, this.selectedFrame, pos);
+							if(this.isCtrlDown(event)){
+								for(const newTile of this.cloneSelectedTiles()){
+									newMode.addTarget(newTile);
+								}
+							}else{
+								for(const tile of this.tiles){
+									if(tile.selected){
+										newMode.addTarget(tile);
+									}
+								}
 							}
-						}else{
-							for(const tile of this.tiles){
-								if(tile.selected){
-									newMode.addTarget(tile);
+							this.mode = newMode;
+						}
+					}
+				}else if(this.mode instanceof ModeMoving){
+					SVG.setAttribute(this.moveCursor, "transform", `translate(${pos.x} ${pos.y})`);
+	
+					const half = Vector.div(this.mode.frame.size, 2);
+					const scale = Vector.construct(1.0, 1.0);
+					if(this.mode.mode === "editor_move"){
+						this.mode.frame.center = Vector.sub(pos, Vector.rotate(this.mode.offset, this.mode.frame.angle));
+					}else if(this.mode.mode === "editor_rotate"){
+						const t1 = Vector.atan(this.mode.offset);
+						const t2 = Vector.atan(Vector.sub(pos, this.mode.frame.center));
+						this.mode.frame.angle = t2 - t1;
+						SVG.setAttribute(this.moveCursorLayer2, "transform", `rotate(${180 * this.mode.frame.angle / Math.PI})`);
+					}else{
+						const grabPointCands = [
+							Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), -half.y),
+							Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), half.y),
+							Vector.construct(-half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
+							Vector.construct(half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
+							Vector.construct(half.x, -half.y),
+							Vector.construct(half.x, half.y),
+							Vector.construct(-half.x, -half.y),
+							Vector.construct(-half.x, half.y),
+						];
+						let grabPoint = grabPointCands[0];
+						{
+							let m: number | null = null;
+							for(const g of grabPointCands){
+								const d = Vector.squaredDistance(this.mode.offset, g);
+								if(m == null || d < m){
+									grabPoint = g;
+									m = d;
 								}
 							}
 						}
-						this.mode = newMode;
-					}
-				}
-			}else if(this.mode instanceof ModeMoving){
-				SVG.setAttribute(this.moveCursor, "transform", `translate(${pos.x} ${pos.y})`);
-
-				const half = Vector.div(this.mode.frame.size, 2);
-				const scale = Vector.construct(1.0, 1.0);
-				if(this.mode.mode === "editor_move"){
-					this.mode.frame.center = Vector.sub(pos, Vector.rotate(this.mode.offset, this.mode.frame.angle));
-				}else if(this.mode.mode === "editor_rotate"){
-					const t1 = Vector.atan(this.mode.offset);
-					const t2 = Vector.atan(Vector.sub(pos, this.mode.frame.center));
-					this.mode.frame.angle = t2 - t1;
-					SVG.setAttribute(this.moveCursorLayer2, "transform", `rotate(${180 * this.mode.frame.angle / Math.PI})`);
-				}else{
-					const grabPointCands = [
-						Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), -half.y),
-						Vector.construct(Math.max(-half.x, Math.min(half.x, this.mode.offset.x)), half.y),
-						Vector.construct(-half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
-						Vector.construct(half.x, Math.max(-half.y, Math.min(half.y, this.mode.offset.y))),
-						Vector.construct(half.x, -half.y),
-						Vector.construct(half.x, half.y),
-						Vector.construct(-half.x, -half.y),
-						Vector.construct(-half.x, half.y),
-					];
-					let grabPoint = grabPointCands[0];
-					{
-						let m: number | null = null;
-						for(const g of grabPointCands){
-							const d = Vector.squaredDistance(this.mode.offset, g);
-							if(m == null || d < m){
-								grabPoint = g;
-								m = d;
+						const mousePos = Vector.rotate(Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
+						const targetOffset = Vector.sub(mousePos, Vector.sub(this.mode.offset, grabPoint));
+						let sx = targetOffset.x / half.x;
+						let sy = targetOffset.y / half.y;
+						
+						if(sx * this.mode.frame.size.x < ResizeMinSize){
+							sx = ResizeMinSize / this.mode.frame.size.x;
+						}
+						if(sy * this.mode.frame.size.y < ResizeMinSize){
+							sy = ResizeMinSize / this.mode.frame.size.y;
+						}
+						
+						if(this.mode.mode === "editor_resize"){
+							if(Math.abs(sx) > Math.abs(sy)){
+								scale.x = scale.y = sx;
+							}else{
+								scale.x = scale.y = sy;
 							}
-						}
-					}
-					const mousePos = Vector.rotate(Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
-					const targetOffset = Vector.sub(mousePos, Vector.sub(this.mode.offset, grabPoint));
-					let sx = targetOffset.x / half.x;
-					let sy = targetOffset.y / half.y;
-					
-					if(sx * this.mode.frame.size.x < ResizeMinSize){
-						sx = ResizeMinSize / this.mode.frame.size.x;
-					}
-					if(sy * this.mode.frame.size.y < ResizeMinSize){
-						sy = ResizeMinSize / this.mode.frame.size.y;
-					}
-					
-					if(this.mode.mode === "editor_resize"){
-						if(Math.abs(sx) > Math.abs(sy)){
-							scale.x = scale.y = sx;
+						}else if(this.mode.mode === "editor_resize_x"){
+							scale.x = sx;
 						}else{
-							scale.x = scale.y = sy;
+							scale.y = sy;
 						}
-					}else if(this.mode.mode === "editor_resize_x"){
-						scale.x = sx;
-					}else{
-						scale.y = sy;
+						const size = Vector.hadamard(this.mode.frame.size, scale);
+						this.setSelectedFrameGeometry(size);
+						this.mode.frame.size = size;
+						this.mode.offset = Vector.rotate(Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
+						
+						this.mode.scale = Vector.hadamard(this.mode.scale, scale);
 					}
-					const size = Vector.hadamard(this.mode.frame.size, scale);
-					this.setSelectedFrameGeometry(size);
-					this.mode.frame.size = size;
-					this.mode.offset = Vector.rotate(Vector.sub(pos, this.mode.frame.center), -this.mode.frame.angle);
 					
-					this.mode.scale = Vector.hadamard(this.mode.scale, scale);
-				}
-				
-				this.mode.updateMatrix();
-				this.mode.updateTargets();
-				
-				// くっつける
-				this.sepalateMergedLines();
-				const merge = this.findLinesToMerge();
-				if(merge !== null){
-					const [s0, e0, s1, e1] = merge;
-					const v0 = Vector.sub(e0, s0);
-					const v1 = Vector.sub(e1, s1);
-					const r = Vector.length(v1) / Vector.length(v0);
-					const a = Vector.atan(v1) - Vector.atan(v0);
-					const m = Matrix.mulAll(Matrix.translate(s1), Matrix.rotate(a), Matrix.scale(Vector.construct(r, r)), Matrix.translate(Vector.neg(s0)));
-					const center = Matrix.transform(m, this.mode.frame.center);
-					const angle = this.mode.frame.angle + a;
-					
-					SVG.setAttribute(this.selectedRect, "transform", `translate(${center.x} ${center.y}) rotate(${180 * angle / Math.PI})`);
-					
-					const scale = Vector.mul(this.mode.scale, r);
-					const size = Vector.mul(this.mode.frame.size, r);
-					this.setSelectedFrameGeometry(size);
-					this.mode.updateMatrix([center, angle, scale]);
+					this.mode.updateMatrix();
 					this.mode.updateTargets();
-					this.mode.tmpTransform = { center, angle, size };
+					
+					// くっつける
+					this.sepalateMergedLines();
+					const merge = this.findLinesToMerge();
+					if(merge !== null){
+						const [s0, e0, s1, e1] = merge;
+						const v0 = Vector.sub(e0, s0);
+						const v1 = Vector.sub(e1, s1);
+						const r = Vector.length(v1) / Vector.length(v0);
+						const a = Vector.atan(v1) - Vector.atan(v0);
+						const m = Matrix.mulAll(Matrix.translate(s1), Matrix.rotate(a), Matrix.scale(Vector.construct(r, r)), Matrix.translate(Vector.neg(s0)));
+						const center = Matrix.transform(m, this.mode.frame.center);
+						const angle = this.mode.frame.angle + a;
+						
+						SVG.setAttribute(this.selectedRect, "transform", `translate(${center.x} ${center.y}) rotate(${180 * angle / Math.PI})`);
+						
+						const scale = Vector.mul(this.mode.scale, r);
+						const size = Vector.mul(this.mode.frame.size, r);
+						this.setSelectedFrameGeometry(size);
+						this.mode.updateMatrix([center, angle, scale]);
+						this.mode.updateTargets();
+						this.mode.tmpTransform = { center, angle, size };
+					}else{
+						SVG.setAttribute(this.selectedRect, "transform", `translate(${this.mode.frame.center.x} ${this.mode.frame.center.y}) rotate(${180 * this.mode.frame.angle / Math.PI})`);
+						this.mode.tmpTransform = null;
+					}
+					this.updateLinesToMerge();
+				}else if(this.mode instanceof ModeSelecting){
+					const [min, max] = getBoundingRect([pos, this.mode.startPos]);
+					const size = Vector.sub(max, min);
+					this.updateSelectingRect(min, size);
+					
+					for(const tile of this.tiles){
+						this.setPointed(tile, isInRect(tile.curPolygon, min, max));
+					}
 				}else{
-					SVG.setAttribute(this.selectedRect, "transform", `translate(${this.mode.frame.center.x} ${this.mode.frame.center.y}) rotate(${180 * this.mode.frame.angle / Math.PI})`);
-					this.mode.tmpTransform = null;
-				}
-				this.updateLinesToMerge();
-			}else if(this.mode instanceof ModeSelecting){
-				const [min, max] = getBoundingRect([pos, this.mode.startPos]);
-				const size = Vector.sub(max, min);
-				this.updateSelectingRect(min, size);
-				
-				for(const tile of this.tiles){
-					this.setPointed(tile, isInRect(tile.curPolygon, min, max));
-				}
-			}else{
-				for(let i = this.tiles.length - 1; i >= 0; i --){
-					const tile = this.tiles[i];
-					if(isIn(tile.curPolygon, pos)){
-						this.setPointed(tile, true);
-						break;
+					for(let i = this.tiles.length - 1; i >= 0; i --){
+						const tile = this.tiles[i];
+						if(isIn(tile.curPolygon, pos)){
+							this.setPointed(tile, true);
+							break;
+						}
 					}
 				}
 			}
@@ -1364,12 +1364,39 @@ namespace UltimateSlide{
 		private readonly mouseDown = (event: PointerEvent) =>{
 			event.preventDefault();
 			event.stopPropagation();
-			if(event.pointerType !== "mouse"){
-				this.mouseMove(event);
-			}
 			const rect = this.svg.getBoundingClientRect();
 			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
-			if(this.mode === null && event.buttons === 1){
+			const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
+			if(!onSVG && this.mode === null && this.pointedNewShape !== null){
+				Dom.appendClass(this.elems.editor, "editor_adding");
+				const { shape, pointsString } = this.pointedNewShape;
+				this.elems.editor.setPointerCapture(event.pointerId);
+				const pos = Vector.construct(event.offsetX, event.offsetY);
+				const path = SVG.polygon(pointsString, "", "");
+				SVG.setAttribute(path, "transform", `translate(${shape.center.x + TileMargin} ${shape.center.y + TileMargin})`);
+				const curPolygon: Vector[] = [];
+				for(const p of shape.polygon){
+					curPolygon.push(Vector.copy(p));
+				}
+				const div = Dom.elem("div", { id: "editor_adding", style: { 
+					position: "absolute", 
+					zIndex: "3", 
+					padding: "0",
+					border: "0 solid transparent",
+					margin: "0",
+					width: shape.size.x.toString() + "px",
+					height: shape.size.y.toString() + "px",
+				} });
+				const svg = SVG.elem("svg", { width: TileSize.x.toString(), height: TileSize.y.toString()});
+				Dom.append(svg, path);
+				Dom.append(div, svg);
+				Dom.append(this.elems.editor, div);
+				this.mode = new ModeAdding(shape, svg, path, div, pos);
+				this.mouseMove(event);
+			}else if(onSVG && this.mode === null && (event.pointerType !== "mouse" || event.buttons === 1)){
+				if(event.pointerType !== "mouse"){
+					this.mouseMove(event);
+				}
 				let mode: MovingModes | null = null;
 				const clicked = this.getEditorClass(event.srcElement);
 				let pointed = null;
@@ -1410,6 +1437,7 @@ namespace UltimateSlide{
 			if(this.mode instanceof ModeAdding){
 				Dom.remove(this.mode.div);
 				this.mode = null;
+				Dom.removeClass(this.elems.editor, "editor_adding");
 			}else if(this.mode instanceof ModeMoving){
 				if(this.mode.tmpTransform !== null){
 					this.setSelectedFrameGeometry(this.mode.tmpTransform.size);
@@ -1506,7 +1534,7 @@ namespace UltimateSlide{
 			return null;
 		}
 		
-		
+		private pointedNewShape: { shape: Shape, pointsString: string } | null = null;
 		private addPolygons(polygons: TileDataRaw[]): { shape: Shape, center: Vector, text: TileTextData | null, scale: Vector, rotation: number }[]{
 			const result: { shape: Shape, center: Vector, text: TileTextData | null, scale: Vector, rotation: number }[] = [];
 			const max = Vector.construct(0, 0);
@@ -1544,45 +1572,17 @@ namespace UltimateSlide{
 					Dom.append(this.elems.editor_parts, div);
 					const pointsString = points.join(" ");
 	
-					div.addEventListener("pointerover", (event)=>{
+					Dom.addEventListener(svg, "pointerover", (event)=>{
 						SVG.setAttribute(svg, "class", "cursor");
-						event.preventDefault();
-						event.stopPropagation();
+//						event.preventDefault();
+//						event.stopPropagation();
+						this.pointedNewShape = { shape: newShape, pointsString };
 					});
-					div.addEventListener("pointerout", (event)=>{
+					Dom.addEventListener(svg, "pointerout", (event)=>{
 						SVG.setAttribute(svg, "class", "");
-						event.preventDefault();
-						event.stopPropagation();
-					});
-					svg.addEventListener("pointerdown", (event)=>{
-						event.preventDefault();
-						event.stopPropagation();
-						if(this.mode === null && this.mode === null){
-							document.body.setPointerCapture(event.pointerId);
-							const pos = Vector.construct(event.offsetX, event.offsetY);
-							const path = SVG.polygon(pointsString, "", "");
-							SVG.setAttribute(path, "transform", `translate(${newShape.center.x + TileMargin} ${newShape.center.y + TileMargin})`);
-							const curPolygon: Vector[] = [];
-							for(const p of newShape.polygon){
-								curPolygon.push(Vector.copy(p));
-							}
-							const div = Dom.elem("div", { id: "editor_adding", style: { 
-								position: "absolute", 
-								zIndex: "3", 
-								padding: "0",
-								border: "0 solid transparent",
-								margin: "0",
-								width: newShape.size.x.toString() + "px",
-								height: newShape.size.y.toString() + "px",
-							} });
-							const svg = SVG.elem("svg", { width: TileSize.x.toString(), height: TileSize.y.toString()});
-							Dom.append(svg, path);
-							Dom.append(div, svg);
-							Dom.append(document.body, div);
-							this.mode = new ModeAdding(newShape, svg, path, div, pos);
-							this.mouseMove(event);
-						}
-						event.preventDefault();
+//						event.preventDefault();
+//						event.stopPropagation();
+						this.pointedNewShape = null;
 					});
 					this.shapes.push(newShape);
 					result.push({ shape: newShape, center: newShapeData.center, text: newShapeData.text, scale: Vector.construct(1 / r, 1 / r), rotation: 0 });
@@ -1590,6 +1590,7 @@ namespace UltimateSlide{
 			}
 			return result;
 		}
+		
 		public static initialize(){
 			new Main();
 		}
