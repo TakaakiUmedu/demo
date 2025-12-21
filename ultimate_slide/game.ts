@@ -1101,6 +1101,7 @@ namespace UltimateSlide{
 			menu_double_tiles: true,
 			menu_random_extra: true,
 			use_special_move_mode: true,
+			use_tts_table: true,
 		};
 	}
 	type ReplayLogEntry = [number, number, ("swap" | "rotate_l" | "rotate_r" | "flip")?];
@@ -1121,8 +1122,8 @@ namespace UltimateSlide{
 		public readonly backColors = [this.styles.color_back1, this.styles.color_back2, this.styles.color_back3, this.styles.color_back4];
 		public readonly context = this.canvas.context;
 		
-		private vx: number;
-		private vy: number;
+//		private vx: number;
+//		private vy: number;
 		
 		private game: Game;
 
@@ -1342,6 +1343,11 @@ namespace UltimateSlide{
 				if(this.elems.rotate.checked){
 					this.elems.slide.checked = true;
 				}
+			}
+			if(Dom.hasClass(this.elems.game_top, "show_table")){
+				Dom.removeClass(this.elems.game_top, "show_table");
+				Dom.remove(this.elems.game_info);
+				Dom.append(this.elems.game_info_frame_menu, this.elems.game_info);
 			}
 		}
 		

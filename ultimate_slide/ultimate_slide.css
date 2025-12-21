@@ -363,6 +363,22 @@ div#game_top{
 	}
 }
 
+@media (orientation: portrait){
+	div#game_top{
+		div#game_main{
+			flex-direction: column;
+			align-items: stretch;
+			div#canvas_div{
+				width: auto;
+				height: 1em;
+			}
+		}
+		div#table_div{
+			align-items: center;
+		}
+	}
+}
+
 body.editor, html:has(body.editor){
 	touch-action: none;
 	overflow: hidden;
@@ -423,12 +439,24 @@ body{
 					color: white;
 				}
 			}
+			>div#editor_arrow_up, >div#editor_arrow_down{
+				font-size: 0.5em;
+				margin: 2px;
+				text-align:center;
+				color: var(--color_tile_front);
+				background-color: var(--color_tile_dark);
+				border-radius: 0.5em;
+				&:hover{
+					background-color: var(--color_tile_back);
+				}
+			}
 			>div#editor_parts_holder{
 				flex: 1;
 				top: 0;
 
 				text-align: center;
 				overflow: hidden scroll;
+				touch-action: none;
 
 				>div#editor_parts{
 					border: 0;
@@ -468,7 +496,7 @@ body{
 				}
 			}
 		}
-		&:not(.editor_adding){
+/*		&:not(.editor_adding){
 			div#editor_parts_holder{
 				touch-action: none;
 			}
@@ -477,7 +505,7 @@ body{
 			div#editor_parts_holder{
 				touch-action: none;
 			}
-		}
+		}*/
 		
 		div#editor_editor_frame{
 			box-sizing: border-box;

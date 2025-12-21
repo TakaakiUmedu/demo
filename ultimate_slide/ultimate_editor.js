@@ -3215,7 +3215,7 @@ var UltimateSlide;
             this.elems = UltimateSlide.Dom.
                 collect(HTMLInputElement, "save", "file_name", "load_button", "open_new_tile", "editor_new_tile_make", "editor_new_tile_close", "use_mirroring", "use_scalling_off", "use_scalling", "use_scalling_xy", "button_clone", "button_delete", "tile_text", "tile_text_x", "tile_text_y", "set_tile_numbers", "delete_tile_texts").
                 collect(HTMLTextAreaElement, "editor_new_tile_textarea").
-                collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
+                collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel", "editor_arrow_up", "editor_arrow_down", "editor_parts_holder").table;
             this.svg = UltimateSlide.SVG.elem("svg");
             this.tilePane1 = UltimateSlide.SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane1" });
             this.tilePane2 = UltimateSlide.SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane2" });
@@ -3532,7 +3532,6 @@ var UltimateSlide;
                             newMode.addTarget(tile);
                             this.mode = newMode;
                         }
-                        UltimateSlide.Dom.removeClass(this.elems.editor, "editor_adding");
                     }
                     else {
                         this.mode.div.style.left = `${event.pageX - this.mode.offset.x}px`;
@@ -3681,13 +3680,11 @@ var UltimateSlide;
             this.mouseDown = (event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                const rect = this.svg.getBoundingClientRect();
-                const pos = UltimateSlide.Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
-                const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
+                const { pos, onSVG } = this.calcMousePos(event);
                 if (!onSVG && this.mode === null && this.pointedNewShape !== null) {
-                    UltimateSlide.Dom.appendClass(this.elems.editor, "editor_adding");
                     const { shape, pointsString } = this.pointedNewShape;
-                    this.elems.editor.setPointerCapture(event.pointerId);
+                    // touch-action: none;の代わりにしたいけど、効かなかった…
+                    //				this.elems.editor.setPointerCapture(event.pointerId);
                     const pos = UltimateSlide.Vector.construct(event.offsetX, event.offsetY);
                     const path = UltimateSlide.SVG.polygon(pointsString, "", "");
                     UltimateSlide.SVG.setAttribute(path, "transform", `translate(${shape.center.x + TileMargin} ${shape.center.y + TileMargin})`);
@@ -3761,7 +3758,6 @@ var UltimateSlide;
                 if (this.mode instanceof ModeAdding) {
                     UltimateSlide.Dom.remove(this.mode.div);
                     this.mode = null;
-                    UltimateSlide.Dom.removeClass(this.elems.editor, "editor_adding");
                 }
                 else if (this.mode instanceof ModeMoving) {
                     if (this.mode.tmpTransform !== null) {
@@ -3903,6 +3899,12 @@ var UltimateSlide;
                         }
                     }
                 }
+            });
+            UltimateSlide.Dom.addEventListener(this.elems.editor_arrow_up, "click", () => {
+                this.elems.editor_parts_holder.scrollBy({ top: -100, behavior: 'smooth' });
+            });
+            UltimateSlide.Dom.addEventListener(this.elems.editor_arrow_down, "click", () => {
+                this.elems.editor_parts_holder.scrollBy({ top: 100, behavior: 'smooth' });
             });
             UltimateSlide.Dom.addEventListener(this.elems.editor, "pointermove", this.mouseMove);
             UltimateSlide.Dom.addEventListener(this.elems.editor, "pointerdown", this.mouseDown);
@@ -4385,6 +4387,12 @@ var UltimateSlide;
                 this.setSelected(newTile, true);
             }
             return newTiles;
+        }
+        calcMousePos(event) {
+            const rect = this.svg.getBoundingClientRect();
+            const pos = UltimateSlide.Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
+            const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
+            return { pos, onSVG };
         }
         setRectGeometry(rect, pos, size) {
             UltimateSlide.SVG.setAttribute(rect, "x", pos.x.toString());

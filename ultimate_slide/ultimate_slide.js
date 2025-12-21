@@ -979,6 +979,11 @@ var Lib;
         Dom.findFirstTag = findFirstTag;
         function addEventListener(element, event, listener, options) {
             let useCapture;
+            /*			const listenerOrg = listener;
+                        listener = (e)=> {
+                            Lib.debugOutput(event, e.target);
+                            listenerOrg(e);
+                        };*/
             if (typeof (options) === "boolean" || options === undefined) {
                 useCapture = options;
             }
@@ -4190,6 +4195,7 @@ var UltimateSlide;
                 menu_double_tiles: true,
                 menu_random_extra: true,
                 use_special_move_mode: true,
+                use_tts_table: true,
             };
             UltimateSlide.Dom.clear(main.elems.table);
             window.addEventListener("resize", this.setCanvasSize);
@@ -5348,6 +5354,11 @@ var UltimateSlide;
                     this.elems.slide.checked = true;
                 }
             }
+            if (UltimateSlide.Dom.hasClass(this.elems.game_top, "show_table")) {
+                UltimateSlide.Dom.removeClass(this.elems.game_top, "show_table");
+                UltimateSlide.Dom.remove(this.elems.game_info);
+                UltimateSlide.Dom.append(this.elems.game_info_frame_menu, this.elems.game_info);
+            }
         }
         readSVGData(svg) {
             return __awaiter(this, void 0, void 0, function* () {
@@ -6250,7 +6261,8 @@ var UltimateSlide;
             this.spec.use_special_move_mode = false;
             this.spec.menu_double_tiles = false;
             this.spec.menu_random_extra = false;
-            this.min = UltimateSlide.Vector.sub(data.min, this.margin);
+            this.spec.use_tts_table = false,
+                this.min = UltimateSlide.Vector.sub(data.min, this.margin);
             this.max = UltimateSlide.Vector.add(data.max, this.margin);
             for (const tile of data.tiles) {
                 this.fields.push({ polygon: tile.polygon, tile: UltimateSlide.shrinkPolygon(tile.polygon, shrinkWidth), center: tile.center, text: tile.text });

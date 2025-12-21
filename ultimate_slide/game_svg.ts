@@ -75,6 +75,7 @@ namespace UltimateSlide{
 			this.spec.use_special_move_mode = false;
 			this.spec.menu_double_tiles = false;
 			this.spec.menu_random_extra = false;
+			this.spec.use_tts_table = false,
 			this.min = Vector.sub(data.min, this.margin);
 			this.max = Vector.add(data.max, this.margin);
 

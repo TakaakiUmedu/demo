@@ -274,7 +274,7 @@ namespace UltimateSlide{
 		public readonly elems = Dom.
 			collect(HTMLInputElement, "save", "file_name", "load_button", "open_new_tile", "editor_new_tile_make", "editor_new_tile_close", "use_mirroring", "use_scalling_off", "use_scalling", "use_scalling_xy", "button_clone", "button_delete", "tile_text", "tile_text_x", "tile_text_y", "set_tile_numbers", "delete_tile_texts").
 			collect(HTMLTextAreaElement, "editor_new_tile_textarea").
-			collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel").table;
+			collect(HTMLElement, "editor", "editor_parts", "editor_editor", "editor_new_tile", "error_panel", "editor_arrow_up", "editor_arrow_down", "editor_parts_holder").table;
 
 		private readonly svg = SVG.elem("svg");
 		private readonly tilePane1 = SVG.elem("g", { className: "editor_tile_pane", id: "editor_tile_pane1" });
@@ -422,6 +422,14 @@ namespace UltimateSlide{
 					}
 				}
 			});
+			Dom.addEventListener(this.elems.editor_arrow_up, "click", ()=> {
+				this.elems.editor_parts_holder.scrollBy({ top: -100, behavior: 'smooth' });
+			});
+			Dom.addEventListener(this.elems.editor_arrow_down, "click", ()=> {
+				this.elems.editor_parts_holder.scrollBy({ top: 100, behavior: 'smooth' });
+			});
+			
+			
 			Dom.addEventListener(this.elems.editor, "pointermove", this.mouseMove);
 			Dom.addEventListener(this.elems.editor, "pointerdown", this.mouseDown);
 			Dom.addEventListener(this.elems.editor, "pointercancel", (event)=> { Lib.debugOutput("キャンセル", event.target); });
@@ -1216,7 +1224,6 @@ namespace UltimateSlide{
 						newMode.addTarget(tile);
 						this.mode = newMode;
 					}
-					Dom.removeClass(this.elems.editor, "editor_adding");
 				}else{
 					this.mode.div.style.left = `${event.pageX - this.mode.offset.x}px`;
 					this.mode.div.style.top = `${event.pageY - this.mode.offset.y}px`;
@@ -1361,16 +1368,21 @@ namespace UltimateSlide{
 			}
 		};
 		
-		private readonly mouseDown = (event: PointerEvent) =>{
-			event.preventDefault();
-			event.stopPropagation();
+		private calcMousePos(event: PointerEvent){
 			const rect = this.svg.getBoundingClientRect();
 			const pos = Vector.construct(event.pageX - rect.left, event.pageY - rect.top);
 			const onSVG = pos.x >= 0 && pos.x <= rect.width && pos.y >= 0 && pos.y <= rect.height;
+			return { pos, onSVG };
+		}
+		
+		private readonly mouseDown = (event: PointerEvent) =>{
+			event.preventDefault();
+			event.stopPropagation();
+			const { pos, onSVG } = this.calcMousePos(event);
 			if(!onSVG && this.mode === null && this.pointedNewShape !== null){
-				Dom.appendClass(this.elems.editor, "editor_adding");
 				const { shape, pointsString } = this.pointedNewShape;
-				this.elems.editor.setPointerCapture(event.pointerId);
+				// touch-action: none;の代わりにしたいけど、効かなかった…
+//				this.elems.editor.setPointerCapture(event.pointerId);
 				const pos = Vector.construct(event.offsetX, event.offsetY);
 				const path = SVG.polygon(pointsString, "", "");
 				SVG.setAttribute(path, "transform", `translate(${shape.center.x + TileMargin} ${shape.center.y + TileMargin})`);
@@ -1437,7 +1449,6 @@ namespace UltimateSlide{
 			if(this.mode instanceof ModeAdding){
 				Dom.remove(this.mode.div);
 				this.mode = null;
-				Dom.removeClass(this.elems.editor, "editor_adding");
 			}else if(this.mode instanceof ModeMoving){
 				if(this.mode.tmpTransform !== null){
 					this.setSelectedFrameGeometry(this.mode.tmpTransform.size);
