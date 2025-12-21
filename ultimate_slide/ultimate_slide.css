@@ -67,7 +67,7 @@ div.menu{
 	display: flex;
 	flex-direction: row;
 	flex-wrap: wrap;
-	gap: 0.1em;
+	gap: 0.1rem;
 	align-items: center;
 	
 	span, label{
@@ -77,19 +77,19 @@ div.menu{
 		align-items: center;
 	}
 	
-	padding: 0.1em;
+	padding: 0.1rem;
 	alignment-baseline: middle;
 	span.menu_group{
-		gap: 0.5em;
-		margin: 0.1em;
-		padding: 0.1em 0.2em 0.1em 0.2em;
+		gap: 0.5rem;
+		margin: 0.1rem;
+		padding: 0.1rem 0.2rem 0.1rem 0.2rem;
 		border-radius: 5px;
 		border-width: 0px;
 		background-color: var(--color_tile_front);
 		span.menu_head, a.menu_index{
 			white-space: nowrap;
-			margin: 0.1em 0em 0.1em 0em;
-			padding: 0em 0.3em;
+			margin: 0.1rem 0rem 0.1rem 0rem;
+			padding: 0rem 0.3rem;
 			border-radius: 5px;
 			border-width: 0px;
 			background-color: var(--color_tile_dark);
@@ -109,12 +109,12 @@ div.menu{
 		}
 	}
 	span.menu_load_another{
-		gap: 0.5em;
+		gap: 0.5rem;
 	}
 	span.menu_group_replay{
-		gap: 0.1em;
+		gap: 0.1rem;
 		span{
-			gap: 0.1em;
+			gap: 0.1rem;
 		}
 	}
 
@@ -127,10 +127,10 @@ div.menu{
 	}
 	
 	input#tile_text{
-		width: 5em;
+		width: 5rem;
 	}
 	input#tile_text_x, input#tile_text_y{
-		width: 5em;
+		width: 5rem;
 	}
 	
 	font-family: sans-serif;
@@ -219,11 +219,11 @@ div#game_top{
 		}
 		span#tts, span#xandy, span#xy, span#replay_length2{
 			justify-content: center;
-			width: 3em;
+			width: 3rem;
 			text-align: center;
 		}
 		span#xandy{
-			width: 6em;
+			width: 6rem;
 		}
 	}
 	span.menu_show_group{
@@ -236,12 +236,12 @@ div#game_top{
 	}
 	
 	div#game_main{
-		height: 1em;
+		height: 1rem;
 		flex: 1;
 		
 		display: flex;
 		div#canvas_div{
-			width: 1em;
+			width: 1rem;
 			flex: 1;
 			canvas{
 				width: 100%;
@@ -249,7 +249,7 @@ div#game_top{
 			}
 		}
 		div#canvas_div{
-			padding: 0.5em;
+			padding: 0.5rem;
 			div.control{
 				margin: 0.2rem;
 				padding: 0.1rem 1rem;
@@ -259,7 +259,7 @@ div#game_top{
 				text-align: left;
 				label{
 					margin: 0.1rem;
-					padding: 0 0.5em 0 0;
+					padding: 0 0.5rem 0 0;
 					border-radius: 0.2rem;
 					border: 1px solid transparent;
 				}
@@ -280,8 +280,8 @@ div#game_top{
 				}
 				td, th{
 					font-size: small;
-					width: 1em;
-					height: 1em;
+					width: 1rem;
+					height: 1rem;
 					overflow: hidden;
 					text-overflow: ellipsis;
 					white-space: nowrap;
@@ -332,19 +332,19 @@ div#game_top{
 		div#game_info_frame_table{
 			display: flex;
 
-			gap: 0.1em;
+			gap: 0.1rem;
 			span{
-				gap: 0.1em;
+				gap: 0.1rem;
 				display: flex;
 				flex-wrap :nowrap;
 			}
 			span.menu_group{
-				padding: 0.2em 0.2em;
+				padding: 0.2rem 0.2rem;
 				white-space: nowrap;
-				border-radius: 0.4em;
+				border-radius: 0.4rem;
 				span.menu_head{
-					padding: 0em 0.3em;
-					border-radius: 0.4em;
+					padding: 0rem 0.3rem;
+					border-radius: 0.4rem;
 				}
 			}
 			span.button_closed{
@@ -370,7 +370,7 @@ div#game_top{
 			align-items: stretch;
 			div#canvas_div{
 				width: auto;
-				height: 1em;
+				height: 1rem;
 			}
 		}
 		div#table_div{
@@ -395,6 +395,8 @@ body{
 	border: 0 none transparent;
 	width: 100dvw;
 	height: 100dvh;
+	
+	font-size: clamp(8px, 16px, 3vw);
 
 	div#editor{
 		box-sizing: border-box;
@@ -411,15 +413,15 @@ body{
 			display: flex;
 			flex-direction: row;
 			flex: 1;
-			height: 1em;
+			height: 1rem;
 		}
 		
 		div#editor_sub{
 			width: 150px;
 			resize: horizontal;
 
-			margin: 0em 0.6em 0.6em 0.6em;
-			padding: 0.1em 0.5em;
+			margin: 0rem 0.6rem 0.6rem 0.6rem;
+			padding: 0.1rem 0.5rem;
 			border-radius: 5px;
 			border-width: 0px;
 			background-color: var(--color_tile_front);
@@ -431,8 +433,8 @@ body{
 				flex: 0;
 				>span{
 					display: inline-block;
-					margin: 0.3em 0;
-					padding: 0em 0.3em;
+					margin: 0.3rem 0;
+					padding: 0rem 0.3rem;
 					border-radius: 5px;
 					border-width: 0px;
 					background-color: var(--color_tile_dark);
@@ -440,12 +442,12 @@ body{
 				}
 			}
 			>div#editor_arrow_up, >div#editor_arrow_down{
-				font-size: 0.5em;
+				font-size: 0.5rem;
 				margin: 2px;
 				text-align:center;
 				color: var(--color_tile_front);
 				background-color: var(--color_tile_dark);
-				border-radius: 0.5em;
+				border-radius: 0.5rem;
 				&:hover{
 					background-color: var(--color_tile_back);
 				}
@@ -509,7 +511,7 @@ body{
 		
 		div#editor_editor_frame{
 			box-sizing: border-box;
-			margin: 0 0.6em 0.6em 0;
+			margin: 0 0.6rem 0.6rem 0;
 			border: 2px solid var(--color_back3);
 			padding: 0;
 			flex-grow: 1;
@@ -552,7 +554,7 @@ body{
 						text-anchor: middle;
 						dominant-baseline: central;
 						pointer-events: none;
-						font-size:10px;
+						font-size: 10px;
 					}
 					.move_cursor{
 						display: none;
@@ -656,9 +658,9 @@ body{
 		border: 2px solid var(--color_cursor_back);
 
 		position: absolute;
-		margin : 1em;
-		padding: 1em;
-		border-radius: 1em;
+		margin : 1rem;
+		padding: 1rem;
+		border-radius: 1rem;
 		font-size: smaller;
 		bottom: 0px;
 		display: none;
@@ -670,7 +672,7 @@ body{
 }
 
 body#index{
-	padding: 1em;
+	padding: 1rem;
 	width: initial;
 	height: initial;
 	
@@ -698,24 +700,24 @@ body#index{
 	dl{
 		dt{
 			display: inline-block;
-			margin: 0.1em 0em 0.1em 0em;
-			padding: 0em 0.3em;
+			margin: 0.1rem 0rem 0.1rem 0rem;
+			padding: 0rem 0.3rem;
 			border-radius: 5px;
 			border-width: 0px;
 			color: white;
 		}
 		dd{
-			margin-left: 2em;
+			margin-left: 2rem;
 			position: relative;
-			padding-left: 0.8em;
+			padding-left: 0.8rem;
 			&:before{
 				content: "";
 				display: block;
 				position: absolute;
 				left: 0;
-				top: 0.6em;
-				width: 0.5em;
-				height: 0.5em;
+				top: 0.6rem;
+				width: 0.5rem;
+				height: 0.5rem;
 				border-radius: 50%;
 			}
 			
@@ -762,8 +764,8 @@ body#index{
 		}
 	}
 	div.index_example{
-		margin: 0.2em;
-		padding: 0.5em;
+		margin: 0.2rem;
+		padding: 0.5rem;
 		width: fit-content;
 		white-space: pre;
 		border: 2px solid var(--color_back3);
