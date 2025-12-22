@@ -336,7 +336,7 @@ namespace UltimateSlide{
 			
 			this.elems.button_delete.disabled = true;
 			Dom.addEventListener(this.elems.button_delete, "click", this.removeSelected);
-			Dom.addEventListener(this.elems.editor, "keydown", (event)=> {
+			Dom.addEventListener(document.body, "keydown", (event)=> {
 				if((!(event.target instanceof HTMLInputElement) || (event.target.type !== "text" && event.target.type !== "number")) && !(event.target instanceof HTMLTextAreaElement)){
 					if(event.key === "Delete" || event.key === "Backspace"){
 						event.preventDefault();
