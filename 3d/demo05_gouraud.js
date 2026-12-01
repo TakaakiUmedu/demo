@@ -37,10 +37,17 @@
 		if(shift){
 			GL.uniform_parameters["uShift"] = parseFloat(shift.value);
 		}
+		GL.uniform_parameters["uFlagAmbient"] = document.getElementById("ambient").checked ? 0 : 1;
+		GL.uniform_parameters["uFlagDiffuse"] = document.getElementById("diffuse").checked ? 0 : 1;
+		GL.uniform_parameters["uFlagSpecular"] = document.getElementById("specular").checked ? 0 : 1;
+		GL.uniform_parameters["uLightColor"] = [1.0, 1.0, 1.0, 1.0];
 		
-		GL.set_ambient_light([0.1, 0.1, 0.1]);
+		
+		GL.set_ambient_light([0.3, 0.3, 0.3]);
 		GL.set_parallel_light(Demo.light);
+
 		
+
 		GL.set_camera(30, canvas.width / canvas.height, 0.1, 100, new Float32Array([0.0, 0.0, 13.0]), [0, 0, 0], [0, 1, 0]);
 		
 		rot_axis = new Vector3(1, 0, 0).n();

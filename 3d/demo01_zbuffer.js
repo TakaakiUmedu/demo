@@ -43,6 +43,7 @@
 		if(shift){
 			GL.uniform_parameters["uShift"] = parseFloat(shift.value);
 		}
+		GL.uniform_parameters["uLightColor"] = [1.0, 1.0, 1.0, 1.0];
 		
 		GL.set_ambient_light([0.3, 0.3, 0.3]);
 		GL.set_parallel_light(Demo.light);

@@ -36,6 +36,18 @@
     <label><input type="radio" name="count" id="count32768"></input>32768</label>
 </p>
 
+<p>
+        <label><input type="checkbox" id="ambient" checked="checked"></input>環境光</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    <label><input type="checkbox" id="diffuse" checked="checked"></input>拡散反射光</label>
+    &nbsp;
+    &nbsp;
+    &nbsp;
+    <label><input type="checkbox" id="specular" checked="checked"></input>鏡面反射光</label>
+</p>
+
 <p>右端の上段はグーローシェーディングで下段がフォンシェーディング。</p>
 <p>頂点のインデックスに16ビット整数型を使っているため32768ポリゴンの場合は正しく表示できない。
     各面が平面として描写される中央のモデルの場合、1ポリゴン毎に3つの頂点が必要なため16ビットでは足りなくなるため。

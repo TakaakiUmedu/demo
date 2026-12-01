@@ -24,7 +24,7 @@ void main(void){
 	vec4 color = aColor;
 
 	float specular = pow(clamp(dot(-normal, halfLE), 0.0, 1.0), 50.0);
-	vec3 ambient = clamp(color.xyz * vec3(uAmbientLightC), 0.0, 1.1);
+	vec3 ambient = clamp(color.xyz * uAmbientLightC, 0.0, 1.1);
 	vec3 diffuse = clamp(color.xyz * dot(normal, -uParallelLightV), 0.0, 1.0);
 
 	if(uFlagAmbient == 1){
